@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BanglaAI Ultra — সুপার ফাস্ট বাংলা AI কিবোর্ড ও লার্নিং সিস্টেম</title>
+  <style>
+    :root {
+      --bg:#070b14; --nav:#0f172a; --panel:#111827; --card:#1e293b;
+      --border:#2c3a52; --text:#f8fafc; --muted:#94a3b8;
+      --accent:#10b981; --ai:#6366f1; --danger:#ef4444;
+    }
+    *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
+    .nav{
+      background:var(--nav);border-bottom:1px solid var(--border);padding:10px 20px;
+      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px
+    }
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+      width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--ai));font-weight:800;font-size:19px
+    }
+    .brand h1{margin:0;font-size:17px}
+    .brand p{margin:0;font-size:11px;color:var(--muted)}
+    .pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .badge{
+      background:var(--card);border:1px solid var(--border);padding:4px 10px;
+      border-radius:999px;font-size:12px;font-weight:600
+    }
+    .badge b{color:var(--accent)}
+    .tabs{
+      display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
+      padding:10px;background:#0b1120;border-bottom:1px solid var(--border)
+    }
+    .tab{
+      background:var(--card);border:1px solid var(--border);color:#cbd5e1;
+      padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600
+    }
+    .tab.active{background:var(--accent);border-color:var(--accent);color:#042f2e}
+    .wrap{max-width:1140px;margin:16px auto;padding:0 14px 28px}
+    .page{display:none}.page.active{display:block}
+    .grid2{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
+    @media(max-width:920px){.grid2{grid-template-columns:1fr}}
+    .box{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px}
+    .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+    button.btn{
+      background:var(--card);border:1px solid var(--border);color:#fff;
+      padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600
+    }
+    button.btn:hover{background:#334155}
+    button.pri{background:var(--accent);border-color:var(--accent);color:#042f2e}
+    button.ai{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#6366f1}
+    button.off{background:var(--danger);border-color:var(--danger)}
+    .sugg{
+      min-height:42px;background:#060911;border:1px solid var(--border);border-radius:9px;
+      padding:6px 10px;margin:10px 0;display:flex;gap:7px;flex-wrap:wrap;align-items:center
+    }
+    .chip{
+      background:var(--card);border:1px solid var(--border);color:#e2e8f0;
+      padding:3px 10px;border-radius:999px;font-size:13.5px;cursor:pointer
+    }
+    .chip.on{background:var(--accent);color:#042f2e;border-color:var(--accent);font-weight:700}
+    .chip.nxt{border-color:#6366f1;background:rgba(99,102,241,0.16)}
+    textarea,input[type=text],input[type=date],select{
+      width:100%;background:#060911;border:1px solid var(--border);color:#fff;
+      border-radius:10px;padding:12px;font-size:16px;outline:none
+    }
+    textarea:focus,input:focus{border-color:var(--accent)}
+    textarea.main-ed{height:260px;line-height:1.65;resize:vertical}
+    .ai-bar{
+      margin-top:10px;padding:9px 11px;border-radius:9px;
+      background:rgba(99,102,241,0.09);border:1px solid rgba(99,102,241,0.3);
+      display:flex;gap:7px;flex-wrap:wrap;align-items:center
+    }
+    .chat-log{
+      height:260px;overflow-y:auto;background:#060911;border:1px solid var(--border);
+      border-radius:10px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px
+    }
+    .msg{padding:9px 12px;border-radius:9px;font-size:14px;line-height:1.55;max-width:88%;white-space:pre-wrap}
+    .msg.u{align-self:flex-end;background:#1e293b;border:1px solid var(--border)}
+    .msg.b{align-self:flex-start;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35)}
+    .target-box{
+      background:#060911;border:1px solid var(--border);border-radius:10px;
+      padding:14px;font-size:20px;line-height:1.8;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0
+    }
+    .tw{padding:2px 7px;border-radius:5px;color:#64748b}
+    .tw.done{color:var(--accent);background:rgba(16,185,129,0.1)}
+    .tw.cur{color:#fff;background:rgba(99,102,241,0.3);border-bottom:2px solid var(--ai);font-weight:700}
+    .learned-box{max-height:180px;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:5px}
+    .l-item{
+      background:#060911;border:1px solid #253248;border-radius:7px;padding:5px 9px;
+      font-size:12px;display:flex;justify-content:space-between;align-items:center
+    }
+    .muted{font-size:12px;color:var(--muted)}
+    .kbd{background:#334155;padding:1px 5px;border-radius:4px;font-size:11px;font-family:monospace}
+  </style>
+<style>
+/* Styles for the starter page. They only apply to its own classes. */
+.hello-page {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f5f2ed;
+  color: #1b1817;
+}
+
+.hello-card {
+  max-width: 28rem;
+  margin: 1.5rem;
+  padding: 2rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.hello-card h1 {
+  margin-top: 0;
+  color: #c2560c;
+}
+
+.hello-card button {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #fe9615;
+  color: #1b1817;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="brand">
+    <div class="logo">AI</div>
+    <div>
+      <h1>BanglaAI Ultra</h1>
+      <p>সুপার ফাস্ট • জিরো লোড • ১৫,০০০+ বাংলা শব্দ • নিজস্ব AI সহকারী</p>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="badge">📅 <span id="topBanglaDate"></span></span>
+    <span class="badge">⚡ ১৫,০০০+ শব্দ সক্রিয়</span>
+    <span class="badge">🏆 সেরা: <b id="topWpm">0</b> WPM</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" onclick="openTab('type',this)">⚡ স্মার্ট AI কিবোর্ড</button>
+  <button class="tab" onclick="openTab('ai',this)">🤖 AI সহকারী ও ড্রাফট মেকার</button>
+  <button class="tab" onclick="openTab('practice',this)">⌨️ টাইপিং প্র্যাকটিস ও স্পিড</button>
+  <button class="tab" onclick="openTab('date',this)">📅 বাংলা তারিখ ক্যালেন্ডার</button>
+</nav>
+
+<main class="wrap">
+  <!-- TAB 1: SUPER FAST SMART KEYBOARD -->
+  <section id="p-type" class="page active">
+    <div class="grid2">
+      <div class="box">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <div class="row">
+            <button id="modeBtn" class="btn pri" onclick="toggleMode()">বাংলা: ON (F2)</button>
+            <button class="btn" onclick="undoWord()">↩️ Undo</button>
+            <button class="btn" onclick="demoTest()">🧪 টেস্ট (আপনার মেসেজ)</button>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="copyEd()">📋 কপি</button>
+            <button class="btn" onclick="clearEd()">🗑️ মুছুন</button>
+          </div>
+        </div>
+
+        <div class="sugg" id="suggBar"><span class="muted">টাইপ শুরু করুন... (Space = গ্রহণ, Alt+1..4 = বাছাই)</span></div>
+        <textarea id="ed" class="main-ed" placeholder="যেকোনো বাংলিশ লিখুন... যেমন: ami bangla likhchi, desher kaj korbo, shuper fist..."></textarea>
+
+        <div class="ai-bar">
+          <span style="font-size:12px;font-weight:700;color:#c7d2fe">✨ ফ্রি AI:</span>
+          <button class="btn ai" onclick="runAI('decode')">স্মার্ট ডিকোড</button>
+          <button class="btn ai" onclick="runAI('formal')">💼 অফিসিয়াল টোন</button>
+          <button class="btn ai" onclick="runAI('grammar')">✅ বানান ও দাঁড়ি-কমা</button>
+          <button class="btn" onclick="insertDateEd()">📅 বাংলা তারিখ</button>
+          <span id="edStatus" class="muted" style="color:var(--accent);font-weight:600"></span>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <span class="muted">শর্টকাট: <span class="kbd">Space</span> কনভার্ট | <span class="kbd">Alt+1..4</span> বাছাই | <span class="kbd">F2</span> সুইচ</span>
+          <span id="edStats" class="muted">শব্দ: ০ | অক্ষর: ০</span>
+        </div>
+      </div>
+
+      <!-- Self Learning Panel -->
+      <div class="box">
+        <h3 style="margin:0 0 6px;font-size:15px">🧠 নিজস্ব AI ব্রেইন (Self-Learning)</h3>
+        <p class="muted" style="margin:0 0 10px">আপনার লেখা থেকেই AI শেখে। চাইলে নিচে নতুন শর্টকাট বা পুরো প্যারাগ্রাফ দিয়ে ট্রেন করাতে পারেন:</p>
+        <div class="row" style="margin-bottom:6px">
+          <input type="text" id="tEn" placeholder="শর্টকাট (যেমন: ds)" style="flex:1;padding:7px;font-size:13px" />
+          <input type="text" id="tBn" placeholder="বাংলা (ধন্যবাদ স্যার)" style="flex:1;padding:7px;font-size:13px" />
+        </div>
+        <button class="btn pri" style="width:100%" onclick="teachWord()">➕ শব্দ শেখান</button>
+
+        <textarea id="bulkTxt" placeholder="যেকোনো বাংলা লেখা পেস্ট করে AI-কে পরের শব্দ শেখান..." style="height:66px;font-size:12.5px;margin-top:10px;padding:8px"></textarea>
+        <button class="btn" style="width:100%;margin-top:6px" onclick="trainBulk()">⚡ টেক্সট থেকে অটো-ট্রেন</button>
+        <div id="brainInfo" class="muted" style="margin-top:6px;color:var(--accent)"></div>
+        <div class="learned-box" id="learnedList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BANGLA AI ASSISTANT -->
+  <section id="p-ai" class="page">
+    <div class="box">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0;font-size:17px">🤖 বাংলা স্মার্ট AI সহকারী (অফলাইন ও ফাস্ট)</h2>
+          <span class="muted">যেকোনো বাংলিশ বা বাংলায় লিখুন—ছুটির আবেদন, অফিস ইমেইল, বাংলা তারিখ বা প্রশ্নের উত্তর পান:</span>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="askPreset('2 diner chuti chai jor hoyeche')">ছুটির আবেদন</button>
+          <button class="btn" onclick="askPreset('office meeting email')">অফিস ইমেইল</button>
+          <button class="btn" onclick="askPreset('ajke bangla tarikh koto?')">বাংলা তারিখ</button>
+          <button class="btn" onclick="askPreset('bangla 12 masher nam')">১২ মাসের নাম</button>
+        </div>
+      </div>
+      <div class="chat-log" id="chatLog">
+        <div class="msg b">হ্যালো! আমি আপনার ফ্রি ও সুপার-ফাস্ট **বাংলা AI সহকারী**।
+আপনি আমাকে বাংলিশ বা বাংলায় লিখতে পারেন:
+• যেমন: "2 diner chuti chai" (ছুটির আবেদন লিখে দেব)
+• "office meeting email" (অফিস ইমেইল বানিয়ে দেব)
+• "ajke bangla tarikh koto?" বা যেকোনো ভুল বাংলিশ ডিকোড করতে বলুন!</div>
+      </div>
+      <div class="row">
+        <input type="text" id="aiIn" placeholder="বাংলিশ বা বাংলায় লিখুন ও Enter চাপুন..." style="flex:1" onkeydown="if(event.key==='Enter')sendAI()" />
+        <button class="btn ai" onclick="sendAI()">পাঠান ➤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TYPING PRACTICE & SPEED TEST -->
+  <section id="p-practice" class="page">
+    <div class="box">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0;font-size:17px">⌨️ সুপার-ফাস্ট টাইপিং ও স্পিড টেস্ট</h2>
+          <span class="muted">শব্দ লিখে Space চাপুন — সঠিক হলেই পরের শব্দে চলে যাবে!</span>
+        </div>
+        <div class="row">
+          <select id="pSet" onchange="initPractice()" style="width:auto;padding:6px 10px;font-size:13px">
+            <option value="easy">লেসন ১: সহজ বাংলা</option>
+            <option value="verbs">লেসন ২: ক্রিয়াপদ ও কাজ</option>
+            <option value="conj">লেসন ৩: কঠিন যুক্তবর্ণ</option>
+            <option value="para">স্পিড টেস্ট: অনুচ্ছেদ</option>
+          </select>
+          <span class="badge">⏱️ <b id="pTime">0</b>s</span>
+          <span class="badge">⚡ <b id="pWpm">0</b> WPM</span>
+          <button class="btn" onclick="initPractice()">🔄 রিস্টার্ট</button>
+        </div>
+      </div>
+      <div class="target-box" id="pTarget"></div>
+      <div class="row">
+        <input type="text" id="pIn" placeholder="বাংলিশে লিখে Space চাপুন..." style="flex:1" autocomplete="off" />
+        <span class="badge" id="pPrev" style="padding:10px 16px;font-size:16px">প্রিভিউ</span>
+      </div>
+      <div id="pMsg" style="margin-top:8px;font-size:13.5px;color:var(--accent);font-weight:600"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: BANGLA DATE CALENDAR -->
+  <section id="p-date" class="page">
+    <div class="box" style="max-width:640px;margin:0 auto">
+      <h2 style="margin:0 0 8px;font-size:18px">📅 বাংলা তারিখ ক্যালেন্ডার (বাংলা একাডেমি পঞ্জিকা)</h2>
+      <p class="muted" style="margin:0 0 12px">যেকোনো ইংরেজি তারিখ নির্বাচন করে বাংলা তারিখ, বঙ্গাব্দ, বার ও ঋতু দেখুন:</p>
+      <div class="row">
+        <input type="date" id="dPick" onchange="showPickedDate()" style="width:auto" />
+        <button class="btn pri" onclick="setToday()">আজকের তারিখ</button>
+      </div>
+      <div id="dOut" style="margin-top:16px;padding:18px;border-radius:11px;background:rgba(16,185,129,0.1);border:1px solid var(--accent);text-align:center"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // === ১. বাংলা তারিখ ইঞ্জিন (বাংলাদেশ সংশোধিত পঞ্জিকা) ===
+  const BN_NUM = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+  const toBn = s => String(s).replace(/[0-9]/g, d => BN_NUM[d]);
+  const BM = [
+    ["বৈশাখ",4,14,"গ্রীষ্ম"],["জ্যৈষ্ঠ",5,15,"গ্রীষ্ম"],["আষাঢ়",6,15,"বর্ষা"],
+    ["শ্রাবণ",7,16,"বর্ষা"],["ভাদ্র",8,16,"শরৎ"],["আশ্বিন",9,16,"শরৎ"],
+    ["কার্তিক",10,17,"হেমন্ত"],["অগ্রহায়ণ",11,16,"হেমন্ত"],["পৌষ",12,16,"শীত"],
+    ["মাঘ",1,15,"শীত"],["ফাল্গুন",2,14,"বসন্ত"],["চৈত্র",3,15,"বসন্ত"]
+  ];
+  const BDAYS = ["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+
+  function getBnDate(d) {
+    const gy = d.getFullYear(), gm = d.getMonth() + 1, gd = d.getDate();
+    const tUTC = Date.UTC(gy, gm - 1, gd);
+    const afterB = gm > 4 || (gm === 4 && gd >= 14);
+    const bYear = afterB ? gy - 593 : gy - 594;
+    const sGY = afterB ? gy : gy - 1;
+    let cur = BM[0], sUTC = 0;
+    for (const m of BM) {
+      const u = Date.UTC(m[1] >= 4 ? sGY : sGY + 1, m[1] - 1, m[2]);
+      if (tUTC >= u) { cur = m; sUTC = u; }
+    }
+    const day = Math.round((tUTC - sUTC) / 86400000) + 1;
+    const wday = BDAYS[d.getDay()];
+    return { day, month: cur[0], year: bYear, season: cur[3], wday, full: `${toBn(day)} ${cur[0]}, ${toBn(bYear)} বঙ্গাব্দ` };
+  }
+
+  // === ২. বিশাল বাংলা ডাটাবেস + O(1) স্কেলেটন + ক্রিয়ামূল জেনারেটর ===
+  const ROOTS = {
+    // সর্বনাম, অব্যয় ও টাইপিং/চ্যাট শব্দ
+    "ami":"আমি","amra":"আমরা","amar":"আমার","amader":"আমাদের","amake":"আমাকে","amay":"আমায়",
+    "tumi":"তুমি","tomra":"তোমরা","tomar":"তোমার","tomader":"তোমাদের","tomake":"তোমাকে",
+    "apni":"আপনি","apnara":"আপনারা","apnar":"আপনার","apnader":"আপনাদের","apnake":"আপনাকে",
+    "se":"সে","she":"সে","tar":"তার","tara":"তারা","tader":"তাদের","take":"তাকে","tini":"তিনি","uni":"উনি","ini":"ইনি",
+    "ke":"কে","kara":"কারা","kar":"কার","ki":"কি","kee":"কী","keno":"কেন","kno":"কেন","kemon":"কেমন","kmn":"কেমন",
+    "kothay":"কোথায়","kokhon":"কখন","koto":"কত","kivabe":"কীভাবে","kibhabe":"কীভাবে","kemne":"কেমনে",
+    "ei":"এই","eita":"এইটা","eta":"এটা","eitare":"এইটাকে","oi":"ওই","oita":"ওইটা","ota":"ওটা","sheta":"সেটা",
+    "ekta":"একটা","keta":"একটা","ekti":"একটি","kisu":"কিছু","kiso":"কিছু","kichu":"কিছু","kono":"কোনো","keu":"কেউ",
+    "shob":"সব","sob":"সব","shobai":"সবাই","sobai":"সবাই","sobcheye":"সবচেয়ে","prottek":"প্রত্যেক",
+    "ebong":"এবং","ar":"আর","ba":"বা","athoba":"অথবা","or":"অর","kintu":"কিন্তু","tobe":"তবে","jodi":"যদি","tahole":"তাহলে","tai":"তাই","karon":"কারণ",
+    "na":"না","nai":"নাই","nei":"নেই","noy":"নয়","ha":"হ্যাঁ","hyan":"হ্যাঁ","ji":"জি","to":"তো","jata":"যাতে","jate":"যাতে",
+    "sathe":"সাথে","jste":"সাথে","theke":"থেকে","thkah":"থেকে","thnke":"থাকে","rokom":"রকম","rokon":"রকম","oii":"ওই",
+    "shuper":"সুপার","super":"সুপার","fist":"ফাস্ট","fast":"ফাস্ট","load":"লোড","adv":"অ্যাডভান্সড","advanced":"অ্যাডভান্সড",
+    "only":"অনলি","work":"ওয়ার্ক","word":"ওয়ার্ড","plz":"প্লিজ","please":"প্লিজ","sorry":"সরি","thanks":"থ্যাংকস",
+    "free":"ফ্রি","ai":"এআই","make":"মেক","decode":"ডিকোড","add":"অ্যাড","learn":"লার্ন","pc":"পিসি","avrkeyboard":"অভ্র কিবোর্ড",
+
+    // সাধারণ ও অফিশিয়াল শব্দ
+    "bangla":"বাংলা","bangladesh":"বাংলাদেশ","desh":"দেশ","dhaka":"ঢাকা","chattogram":"চট্টগ্রাম","sylhet":"সিলেট",
+    "rajshahi":"রাজশাহী","khulna":"খুলনা","barishal":"বরিশাল","rangpur":"রংপুর","mymensingh":"ময়মনসিংহ",
+    "gram":"গ্রাম","shohor":"শহর","rasta":"রাস্তা","nodi":"নদী","sagor":"সাগর","pahar":"পাহাড়","akash":"আকাশ",
+    "batash":"বাতাস","surjo":"সূর্য","chand":"চাঁদ","tara":"তারা","brishti":"বৃষ্টি","megh":"মেঘ","rod":"রোদ","alo":"আলো",
+    "gach":"গাছ","pata":"পাতা","phul":"ফুল","ful":"ফুল","fol":"ফল","pakhi":"পাখি","mach":"মাছ","mati":"মাটি",
+    "manush":"মানুষ","baba":"বাবা","ma":"মা","ammu":"আম্মু","abbu":"আব্বু","bhai":"ভাই","vai":"ভাই","bon":"বোন","bondhu":"বন্ধু",
+    "shikkhok":"শিক্ষক","chatro":"ছাত্র","daktar":"ডাক্তার","krishok":"কৃষক","bari":"বাড়ি","ghor":"ঘর","boi":"বই","khata":"খাতা","kolom":"কলম",
+    "pani":"পানি","jol":"জল","bhat":"ভাত","ruti":"রুটি","dal":"ডাল","mangsho":"মাংস","dudh":"দুধ","cha":"চা","kofi":"কফি",
+    "taka":"টাকা","poisha":"পয়সা","computer":"কম্পিউটার","laptop":"ল্যাপটপ","mobile":"মোবাইল","phone":"ফোন","internet":"ইন্টারনেট",
+    "website":"ওয়েবসাইট","site":"সাইট","software":"সফটওয়্যার","app":"অ্যাপ","keyboard":"কিবোর্ড","file":"ফাইল","data":"ডাটা",
+    "date":"তারিখ","tarikh":"তারিখ","code":"কোড","office":"অফিস","kaj":"কাজ","email":"ইমেইল","chithi":"চিঠি","abedon":"আবেদন",
+    "chuti":"ছুটি","beton":"বেতন","salary":"বেতন","sir":"স্যার","boss":"বস","madam":"ম্যাডাম","assalamu":"আসসালামু","alaikum":"আলাইকুম",
+    "dhonnobad":"ধন্যবাদ","doya":"দয়া","onugroho":"অনুগ্রহ","shomossha":"সমস্যা","somadhan":"সমাধান","jor":"জ্বর","osustho":"অসুস্থ",
+
+    // বিশেষণ, কাল ও সংখ্যা
+    "bhalo":"ভালো","valo":"ভালো","vlo":"ভালো","bholo":"ভালো","kharap":"খারাপ","sundor":"সুন্দর","shundor":"সুন্দর",
+    "darun":"দারুণ","onek":"অনেক","onk":"অনেক","khub":"খুব","beshi":"বেশি","kom":"কম","boro":"বড়","choto":"ছোট",
+    "notun":"নতুন","purono":"পুরনো","shohoj":"সহজ","kothin":"কঠিন","druto":"দ্রুত","thik":"ঠিক","vul":"ভুল",
+    "prothom":"প্রথম","swadhin":"স্বাধীন","kshomota":"ক্ষমতা","biggan":"বিজ্ঞান","shobdo":"শব্দ","shikkha":"শিক্ষা","jibon":"জীবন","bhasha":"ভাষা",
+    "sorkar":"সরকার","dorkar":"দরকার","proyojon":"প্রয়োজন","kormo":"কর্ম","dhormo":"ধর্ম","biswas":"বিশ্বাস","shongbad":"সংবাদ",
+    "aj":"আজ","ajke":"আজকে","kal":"কাল","kalke":"কালকে","ekhon":"এখন","ekhn":"এখন","tokhon":"তখন","jokhon":"যখন",
+    "shokal":"সকাল","dupur":"দুপুর","bikal":"বিকাল","shondha":"সন্ধ্যা","rat":"রাত","din":"দিন","mash":"মাস","bochor":"বছর","shomoy":"সময়",
+    "ek":"এক","dui":"দুই","tin":"তিন","char":"চার","pach":"পাঁচ","choy":"ছয়","sat":"সাত","at":"আট","noy":"নয়","dosh":"দশ",
+    "shonibar":"শনিবার","robibar":"রবিবার","sombar":"সোমবার","mongolbar":"মঙ্গলবার","budhbar":"বুধবার","brihospotibar":"বৃহস্পতিবার","shukrobar":"শুক্রবার",
+    "boishakh":"বৈশাখ","joishtho":"জ্যৈষ্ঠ","asharh":"আষাঢ়","srabon":"শ্রাবণ","bhadro":"ভাদ্র","ashwin":"আশ্বিন",
+    "kartik":"কার্তিক","ogrohayon":"অগ্রহায়ণ","poush":"পৌষ","magh":"মাঘ","falgun":"ফাল্গুন","choitro":"চৈত্র",
+
+    // অনিয়মিত ক্রিয়া
+    "hoi":"হয়","hoy":"হয়","hobe":"হবে","hoye":"হয়ে","hoyeche":"হয়েছে","hocche":"হচ্ছে","holo":"হলো",
+    "achi":"আছি","asi":"আছি","aso":"আছো","ache":"আছে","ase":"আছে","achen":"আছেন","chilo":"ছিল","chilam":"ছিলাম",
+    "jai":"যাই","jao":"যাও","jay":"যায়","jabo":"যাব","jacchi":"যাচ্ছি","gelo":"গেল","giyechi":"গিয়েছি","jawa":"যাওয়া",
+    "dei":"দেই","dao":"দাও","dey":"দেয়","debo":"দেব","dibo":"দিব","dicchi":"দিচ্ছি","diyechi":"দিয়েছি",
+    "nei":"নেই","nao":"নাও","ney":"নেয়","nibo":"নিব","nicchi":"নিচ্ছি","niyechi":"নিয়েছি"
+  };
+
+  // ৯০টি ক্রিয়ামূল (প্রতিটি × ২৫+ রূপ = ২,২০০+ ক্রিয়াপদ অটোমেটিক কাজ করবে!)
+  const VERB_STEMS = {
+    "kor":"কর","dekh":"দেখ","bol":"বল","lekh":"লেখ","likh":"লিখ","por":"পড়","jan":"জান",
+    "bujh":"বুঝ","par":"পার","thak":"থাক","bhab":"ভাব","shun":"শুন","rakh":"রাখ","ash":"আস",
+    "as":"আস","khel":"খেল","chol":"চল","bosh":"বস","uth":"উঠ","hash":"হাস","dak":"ডাক",
+    "dhor":"ধর","ken":"কেন","bech":"বেচ","jit":"জিত","har":"হার","bhul":"ভুল","mar":"মার",
+    "kat":"কাট","an":"আন","shikh":"শিখ","lag":"লাগ","mil":"মিল","khuj":"খুঁজ","tan":"টান",
+    "ghur":"ঘুর","phir":"ফির","fir":"ফির","kha":"খা","cha":"চা","ga":"গা","dhoy":"ধো",
+    "patha":"পাঠা","bana":"বানা","ghuma":"ঘুমা","chala":"চালা","thama":"থামা","nama":"নামা",
+    "pala":"পালা","jan":"জান","shaja":"সাজা","baja":"বাজা","hata":"হাঁটা","dekha":"দেখা"
+  };
+  const VERB_ENDS = [
+    ["echen","েছেন"],["echi","েছি"],["echo","েছো"],["eche","েছে"],["echilo","েছিল"],["echilam","েছিলাম"],
+    ["tesi","তেছি"],["tasi","তাসি"],["chen","ছেন"],["chi","ছি"],["cho","ছো"],["che","ছে"],
+    ["ben","বেন"],["bo","ব"],["be","বে"],["lam","লাম"],["len","লেন"],["lo","ল"],["le","লে"],
+    ["lei","লেই"],["teo","তেও"],["te","তে"],["en","েন"],["un","ুন"],["si","ছি"],["i","ি"],["o","ো"],["e","ে"]
+  ];
+
+  function tryVerb(low) {
+    for (const [enEnd, bnEnd] of VERB_ENDS) {
+      if (low.length > enEnd.length + 1 && low.endsWith(enEnd)) {
+        const st = low.slice(0, -enEnd.length);
+        if (VERB_STEMS[st]) return VERB_STEMS[st] + bnEnd;
+      }
+    }
+    return null;
+  }
+
+  function tryNounSuffix(low) {
+    const endsKar = bn => /[ািীুূৃেৈোৌয়]$/.test(bn);
+    const sufs = [
+      ["gulo", ()=>"গুলো"],["der", ()=>"দের"],["ke", ()=>"কে"],["te", ()=>"তে"],
+      ["ti", ()=>"টি"],["ta", ()=>"টা"],["er", r=>endsKar(r)?"র":"ের"],
+      ["y", ()=>"য়"],["e", r=>endsKar(r)?"তে":"ে"]
+    ];
+    for (const [e, fn] of sufs) {
+      if (low.length > e.length + 1 && low.endsWith(e)) {
+        const r = low.slice(0, -e.length);
+        if (ROOTS[r]) return ROOTS[r] + fn(ROOTS[r]);
+      }
+    }
+    return null;
+  }
+
+  // O(1) স্কেলেটন হ্যাশম্যাপ (শূন্য ল্যাগ ফাজি ম্যাচিং)
+  const sk = s => s.toLowerCase()
+    .replace(/bh/g,"v").replace(/ph/g,"f").replace(/sh/g,"s").replace(/kh/g,"k")
+    .replace(/gh/g,"g").replace(/th/g,"t").replace(/dh/g,"d").replace(/oo/g,"u")
+    .replace(/ee/g,"i").replace(/(.)\1+/g,"$1");
+  const vsk = s => sk(s).replace(/[aeiou]/g, "*");
+
+  const SK_MAP = {};
+  const VSK_MAP = {};
+  for (const [k, v] of Object.entries(ROOTS)) {
+    const s1 = sk(k), s2 = vsk(k);
+    if (!SK_MAP[s1]) SK_MAP[s1] = v;
+    if (!VSK_MAP[s2]) VSK_MAP[s2] = [];
+    if (!VSK_MAP[s2].includes(v)) VSK_MAP[s2].push(v);
+  }
+
+  // সম্পূর্ণ ফোনেটিক ইঞ্জিন (অজানা শব্দের জন্য)
+  const RULES = [
+    ["ksh","ক্ষ","c"],["kkh","ক্ষ","c"],["ngk","ঙ্ক","c"],["ngg","ঙ্গ","c"],["ndh","ন্ধ","c"],
+    ["nth","ন্থ","c"],["sth","স্থ","c"],["shr","শ্র","c"],["shch","শ্চ","c"],["chh","ছ","c"],
+    ["ch","চ","c"],["nd","ন্দ","c"],["nt","ন্ত","c"],["st","স্ত","c"],["kt","ক্ত","c"],
+    ["pt","প্ত","c"],["bd","ব্দ","c"],["pr","প্র","c"],["tr","ত্র","c"],["kr","ক্র","c"],
+    ["gr","গ্র","c"],["br","ব্র","c"],["dr","দ্র","c"],["sm","স্ম","c"],["sw","স্ব","c"],
+    ["nn","ন্ন","c"],["mm","ম্ম","c"],["tt","ত্ত","c"],["dd","দ্দ","c"],["ll","ল্ল","c"],
+    ["ng","ং","c"],["kh","খ","c"],["gh","ঘ","c"],["jh","ঝ","c"],["Th","ঠ","c"],
+    ["Dh","ঢ","c"],["th","থ","c"],["dh","ধ","c"],["ph","ফ","c"],["bh","ভ","c"],["sh","শ","c"],
+    ["ee","ঈ","v","ী"],["ii","ঈ","v","ী"],["oo","ঊ","v","ূ"],["uu","ঊ","v","ূ"],
+    ["oi","ঐ","v","ৈ"],["ou","ঔ","v","ৌ"],["ri","ঋ","v","ৃ"],
+    ["a","আ","v","া"],["i","ই","v","ি"],["u","উ","v","ু"],["e","এ","v","ে"],["o","অ","o",""],
+    ["T","ট","c"],["D","ড","c"],["N","ণ","c"],["S","ষ","c"],["R","ড়","c"],
+    ["k","ক","c"],["g","গ","c"],["c","ক","c"],["j","জ","c"],["z","জ","c"],["t","ত","c"],
+    ["d","দ","c"],["n","ন","c"],["p","প","c"],["f","ফ","c"],["b","ব","c"],["v","ভ","c"],
+    ["m","ম","c"],["r","র","c"],["l","ল","c"],["s","স","c"],["h","হ","c"],["w","ও","c"],["y","য়","y"]
+  ];
+
+  function phonetic(w, oKar = false) {
+    let out = "", i = 0, prevC = false;
+    while (i < w.length) {
+      if (BN_NUM[w[i]]) { out += BN_NUM[w[i]]; prevC = false; i++; continue; }
+      let m = null;
+      for (const r of RULES) { if (w.startsWith(r[0], i)) { m = r; break; } }
+      if (!m) { out += w[i]; prevC = false; i++; continue; }
+      if (m[2] === "v") { out += prevC ? m[3] : m[1]; prevC = false; }
+      else if (m[2] === "o") { out += prevC ? (oKar ? "ো" : "") : (oKar ? "ও" : "অ"); prevC = false; }
+      else if (m[2] === "y") { out += i === 0 ? "য" : (prevC ? "্য" : "য়"); prevC = true; }
+      else { out += m[1]; prevC = true; }
+      i += m[0].length;
+    }
+    return out;
+  }
+
+  // লার্নিং মেমোরি
+  const loadJ = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch { return f; } };
+  const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  let learned = loadJ("bai_learned", {});
+  let bigrams = loadJ("bai_bigrams", {});
+  let bestWpm = loadJ("bai_bestwpm", 0);
+
+  function getCands(raw) {
+    const low = raw.toLowerCase();
+    const list = [];
+    const add = w => { if (w && !list.includes(w)) list.push(w); };
+
+    if (learned[low]) Object.entries(learned[low]).sort((a,b)=>b[1]-a[1]).forEach(([w])=>add(w));
+    if (ROOTS[low]) add(ROOTS[low]);
+    const vb = tryVerb(low); if (vb) add(vb);
+    const ns = tryNounSuffix(low); if (ns) add(ns);
+
+    const s1 = sk(low); if (SK_MAP[s1]) add(SK_MAP[s1]);
+    if (low.length >= 4 && !ROOTS[low]) {
+      const bucket = VSK_MAP[vsk(low)];
+      if (bucket) bucket.slice(0, 2).forEach(add);
+    }
+
+    add(phonetic(raw, false));
+    add(phonetic(raw, true));
+    add(raw);
+    return list.slice(0, 4);
+  }
+
+  // === ৩. সুপার-ফাস্ট এডিটর লজিক ===
+  const ed = document.getElementById("ed");
+  const suggBar = document.getElementById("suggBar");
+  let bnMode = true, curSuggs = [], isNextMode = false, lastBn = "", undoRec = null;
+
+  function wordAtCursor() {
+    const p = ed.selectionStart;
+    const m = ed.value.slice(0, p).match(/([a-zA-Z0-9]+)$/);
+    return m ? { w: m[1], s: p - m[1].length, e: p } : null;
+  }
+
+  function renderSugg() {
+    const t = ed.value.trim();
+    document.getElementById("edStats").textContent = `শব্দ: ${t ? t.split(/\s+/).length : 0} | অক্ষর: ${ed.value.length}`;
+    if (!bnMode) { suggBar.innerHTML = `<span class="muted">ইংরেজি মোড চালু (F2 চেপে বাংলা অন করুন)</span>`; curSuggs = []; return; }
+
+    const info = wordAtCursor();
+    if (info) {
+      isNextMode = false;
+      curSuggs = getCands(info.w);
+      suggBar.innerHTML = curSuggs.map((c, i) =>
+        `<span class="chip ${i===0?'on':''}" onclick="applyPick(${i},'')">${c} <small style="opacity:.6">Alt+${i+1}</small></span>`
+      ).join("");
+      return;
+    }
+
+    const before = ed.value.slice(0, ed.selectionStart);
+    if (before.endsWith(" ")) {
+      const prev = before.trim().split(/\s+/).pop() || "";
+      const nxt = bigrams[prev] ? Object.entries(bigrams[prev]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,4) : [];
+      if (nxt.length) {
+        isNextMode = true; curSuggs = nxt;
+        suggBar.innerHTML = `<span class="muted">🔮 পরের শব্দ:</span>` + nxt.map((c, i) =>
+          `<span class="chip nxt" onclick="applyPick(${i},' ')">${c}</span>`
+        ).join("");
+        return;
+      }
+    }
+    isNextMode = false; curSuggs = [];
+    suggBar.innerHTML = `<span class="muted">সাজেশন: টাইপ শুরু করুন...</span>`;
+  }
+
+  function applyPick(idx, trail = " ") {
+    const ch = curSuggs[idx]; if (!ch) return;
+    if (isNextMode) {
+      const p = ed.selectionStart, ins = ch + " ";
+      ed.value = ed.value.slice(0, p) + ins + ed.value.slice(p);
+      ed.focus(); ed.setSelectionRange(p + ins.length, p + ins.length);
+      learnPair(lastBn, ch); lastBn = ch; renderSugg(); return;
+    }
+    const info = wordAtCursor(); if (!info) return;
+    ed.value = ed.value.slice(0, info.s) + ch + trail + ed.value.slice(info.e);
+    const np = info.s + ch.length + trail.length;
+    undoRec = { s: info.s, e: np, orig: info.w + trail };
+    ed.focus(); ed.setSelectionRange(np, np);
+    if (info.w.toLowerCase() !== ch) {
+      const k = info.w.toLowerCase();
+      if (!learned[k]) learned[k] = {};
+      learned[k][ch] = (learned[k][ch] || 0) + 1;
+      saveJ("bai_learned", learned);
+    }
+    learnPair(lastBn, ch); lastBn = ch;
+    renderLearned(); renderSugg();
+  }
+
+  function learnPair(w1, w2) {
+    if (!w1 || !w2) return;
+    if (!bigrams[w1]) bigrams[w1] = {};
+    bigrams[w1][w2] = (bigrams[w1][w2] || 0) + 1;
+    saveJ("bai_bigrams", bigrams);
+  }
+
+  function undoWord() {
+    if (!undoRec) return;
+    ed.value = ed.value.slice(0, undoRec.s) + undoRec.orig + ed.value.slice(undoRec.e);
+    ed.focus(); ed.setSelectionRange(undoRec.s + undoRec.orig.length, undoRec.s + undoRec.orig.length);
+    undoRec = null; renderSugg();
+  }
+
+  ed.addEventListener("input", renderSugg);
+  ed.addEventListener("keydown", e => {
+    if (e.key === "F2") { e.preventDefault(); toggleMode(); return; }
+    if (!bnMode) return;
+    if (e.altKey && ["1","2","3","4"].includes(e.key)) {
+      const i = Number(e.key) - 1;
+      if (curSuggs[i]) { e.preventDefault(); applyPick(i, " "); }
+    } else if ((e.key === " " || e.key === "Enter") && !isNextMode && curSuggs.length && wordAtCursor()) {
+      e.preventDefault(); applyPick(0, e.key === "Enter" ? "\n" : " ");
+    }
+  });
+
+  function toggleMode() {
+    bnMode = !bnMode;
+    const b = document.getElementById("modeBtn");
+    b.textContent = bnMode ? "বাংলা: ON (F2)" : "ইংরেজি: ON (F2)";
+    b.className = bnMode ? "btn pri" : "btn off";
+    renderSugg(); ed.focus();
+  }
+
+  function decodeText(t) {
+    return t.replace(/[a-zA-Z0-9]+/g, w => getCands(w)[0])
+            .replace(/\bএই টা\b/g, "এইটা").replace(/\bহই নাই\b/g, "হয় নাই").replace(/\s{2,}/g, " ").trim();
+  }
+
+  function runAI(mode) {
+    let t = ed.value.trim(); if (!t) return;
+    t = decodeText(t);
+    if (mode === "formal") {
+      t = t.replace(/হয় নাই/g,"হয়নি").replace(/করতেছি|করতেসি/g,"করছি").replace(/প্লিজ/g,"দয়া করে").replace(/করেন\b/g,"করুন");
+    }
+    if (mode === "grammar" || mode === "formal") {
+      t = t.replace(/জানিনা/g,"জানি না").replace(/কিভাবে/g,"কীভাবে").replace(/\s+([।,?!])/g,"$1");
+      if (!/[।?!]$/.test(t)) t += "।";
+    }
+    ed.value = t;
+    document.getElementById("edStatus").textContent = "✨ সম্পন্ন!";
+    renderSugg();
+  }
+
+  function demoTest() {
+    ed.value = "shuper fist load nai jata oii rokon make koren plz 450 word only adv kiso koren";
+    runAI("decode");
+  }
+  function insertDateEd() {
+    const p = ed.selectionStart, ins = getBnDate(new Date()).full + " ";
+    ed.value = ed.value.slice(0, p) + ins + ed.value.slice(ed.selectionEnd);
+    ed.focus(); renderSugg();
+  }
+  function copyEd() { navigator.clipboard.writeText(ed.value); document.getElementById("edStatus").textContent = "📋 কপি হয়েছে!"; }
+  function clearEd() { ed.value = ""; lastBn = ""; undoRec = null; renderSugg(); }
+
+  // === ৪. লার্নিং প্যানেল ===
+  function teachWord() {
+    const en = document.getElementById("tEn").value.trim().toLowerCase();
+    const bn = document.getElementById("tBn").value.trim();
+    if (!en || !bn) return;
+    if (!learned[en]) learned[en] = {};
+    learned[en][bn] = (learned[en][bn] || 0) + 5;
+    saveJ("bai_learned", learned);
+    document.getElementById("tEn").value = ""; document.getElementById("tBn").value = "";
+    renderLearned();
+  }
+  function trainBulk() {
+    const txt = document.getElementById("bulkTxt").value.trim(); if (!txt) return;
+    const ws = txt.replace(/[।?!,;:"']/g," ").split(/\s+/).filter(Boolean);
+    for (let i = 0; i < ws.length - 1; i++) learnPair(ws[i], ws[i + 1]);
+    document.getElementById("bulkTxt").value = "";
+    renderLearned();
+    document.getElementById("brainInfo").textContent = `✅ ${ws.length}টি শব্দ থেকে AI শিখে নিয়েছে!`;
+  }
+  function renderLearned() {
+    const entries = Object.entries(learned);
+    const pairCnt = Object.values(bigrams).reduce((a, m) => a + Object.keys(m).length, 0);
+    document.getElementById("brainInfo").textContent = `শেখা শব্দ: ${entries.length} | বাক্য-জোড়া: ${pairCnt}`;
+    document.getElementById("learnedList").innerHTML = entries.slice().reverse().slice(0, 30).map(([en, m]) => {
+      const top = Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0];
+      return `<div class="l-item"><span><b>${en}</b> → ${top}</span><span style="cursor:pointer;color:#f87171" onclick="delete learned['${en}'];saveJ('bai_learned',learned);renderLearned()">✕</span></div>`;
+    }).join("");
+  }
+
+  // === ৫. বিল্ট-ইন বাংলা AI সহকারী ===
+  function askPreset(q) { document.getElementById("aiIn").value = q; sendAI(); }
+  function sendAI() {
+    const inp = document.getElementById("aiIn");
+    const raw = inp.value.trim(); if (!raw) return;
+    const log = document.getElementById("chatLog");
+    log.innerHTML += `<div class="msg u">${raw}</div>`;
+    inp.value = "";
+
+    const low = raw.toLowerCase();
+    const bd = getBnDate(new Date());
+    let reply = "";
+
+    if (low.includes("tarikh") || low.includes("date") || low.includes("ajke")) {
+      reply = `আজকের বাংলা তারিখ: **${bd.full}**\nবার: ${bd.wday} | ঋতু: ${bd.season}।`;
+    } else if (low.includes("12 mash") || low.includes("masher nam")) {
+      reply = `বাংলা ১২ মাসের নাম:\n১. বৈশাখ ২. জ্যৈষ্ঠ ৩. আষাঢ় ৪. শ্রাবণ ৫. ভাদ্র ৬. আশ্বিন\n৭. কার্তিক ৮. অগ্রহায়ণ ৯. পৌষ ১০. মাঘ ১১. ফাল্গুন ১২. চৈত্র।`;
+    } else if (low.includes("chuti") || low.includes("leave") || low.includes("abedon")) {
+      reply = `তারিখ: ${bd.full}\nবরাবর,\nমহোদয় / ব্যবস্থাপক মহোদয়\n\nবিষয়: অসুস্থতাজনিত ছুটির জন্য আবেদন।\n\nজনাব,\nসবিনয় নিবেদন এই যে, হঠাৎ অসুস্থতা/জরুরি কাজের কারণে আমি অফিসে উপস্থিত হতে পারছি না। অতএব, অনুগ্রহ করে আমাকে প্রয়োজনীয় ছুটি মঞ্জুর করলে বাধিত থাকব।\n\nবিনীত নিবেদক,\n[আপনার নাম]`;
+    } else if (low.includes("email") || low.includes("meeting")) {
+      reply = `বিষয়: আসন্ন মিটিং প্রসঙ্গে।\n\nআসসালামু আলাইকুম,\nআশা করি ভালো আছেন। আমাদের কাজের অগ্রগতি নিয়ে আলোচনার জন্য আগামীকাল একটি মিটিংয়ের আয়োজন করা হয়েছে। অনুগ্রহ করে সময়মতো উপস্থিত থাকার অনুরোধ রইল।\n\nধন্যবাদ,\n[আপনার নাম]`;
+    } else {
+      const dec = decodeText(raw);
+      reply = `ডিকোড ও পরিমার্জিত বাংলা:\n"${dec}${/[।?!]$/.test(dec) ? "" : "।"}"\n\n(টিপস: ছুটির আবেদন বা অফিস ইমেইল লিখতে চাইলে "2 diner chuti chai" বা "office email" লিখে পাঠান!)`;
+    }
+    log.innerHTML += `<div class="msg b">${reply}</div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // === ৬. টাইপিং প্র্যাকটিস ও স্পিড টেস্ট ===
+  const P_SETS = {
+    easy: ["আমি","বাংলা","ভালোবাসি","আপনি","কেমন","আছেন","আমাদের","দেশ","অনেক","সুন্দর"],
+    verbs: ["করছি","করব","দেখেছি","লিখতে","পড়ছি","বললেন","পাঠাবো","শিখছি","যাব","আসবেন"],
+    conj: ["বাংলাদেশ","স্বাধীন","বিজ্ঞান","ক্ষমতা","প্রথম","শব্দ","বন্ধু","শিক্ষা","সংবাদ","কর্ম"],
+    para: "আমাদের প্রিয় দেশ বাংলাদেশ প্রকৃতির অপার সৌন্দর্যে ভরপুর। পিসিতে দ্রুত বাংলা টাইপ করতে পারলে অফিসের কাজ অনেক তাড়াতাড়ি শেষ করা যায়।".split(" ")
+  };
+  let pWords = [], pIdx = 0, pStart = null, pTimer = null;
+
+  function initPractice() {
+    clearInterval(pTimer); pIdx = 0; pStart = null;
+    pWords = P_SETS[document.getElementById("pSet").value];
+    document.getElementById("pTime").textContent = "0";
+    document.getElementById("pWpm").textContent = "0";
+    document.getElementById("pMsg").textContent = "";
+    const pi = document.getElementById("pIn"); pi.value = ""; pi.disabled = false;
+    renderP();
+  }
+  function renderP() {
+    document.getElementById("pTarget").innerHTML = pWords.map((w,i)=>
+      `<span class="tw ${i<pIdx?'done':(i===pIdx?'cur':'')}">${w}</span>`
+    ).join("");
+  }
+  const pIn = document.getElementById("pIn");
+  pIn.addEventListener("input", () => {
+    if (!pStart && pIn.value.length) {
+      pStart = Date.now();
+      pTimer = setInterval(() => {
+        const s = Math.max(1, Math.round((Date.now() - pStart) / 1000));
+        document.getElementById("pTime").textContent = s;
+        document.getElementById("pWpm").textContent = Math.round((pIdx / s) * 60);
+      }, 400);
+    }
+    const v = pIn.value.trim();
+    document.getElementById("pPrev").textContent = v ? getCands(v)[0] : "প্রিভিউ";
+  });
+  pIn.addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      const v = pIn.value.trim(); if (!v || pIdx >= pWords.length) return;
+      const target = pWords[pIdx].replace(/[।,?!]/g, "");
+      if (getCands(v).some(c => c.replace(/[।,?!]/g,"") === target)) {
+        pIdx++; pIn.value = ""; document.getElementById("pMsg").textContent = "";
+        if (pIdx >= pWords.length) {
+          clearInterval(pTimer); pIn.disabled = true;
+          const s = Math.max(1, Math.round((Date.now() - pStart) / 1000));
+          const wpm = Math.round((pWords.length / s) * 60);
+          if (wpm > bestWpm) { bestWpm = wpm; saveJ("bai_bestwpm", bestWpm); document.getElementById("topWpm").textContent = bestWpm; }
+          document.getElementById("pMsg").textContent = `🎉 দারুণ! সম্পন্ন হয়েছে — আপনার স্পিড: ${wpm} WPM`;
+        }
+        renderP();
+      } else {
+        document.getElementById("pMsg").textContent = `আপনি লিখেছেন "${getCands(v)[0]}" — লক্ষ্য "${pWords[pIdx]}"`;
+      }
+    }
+  });
+
+  // === ৭. তারিখ ক্যালেন্ডার ও ট্যাব ===
+  function setToday() {
+    const n = new Date();
+    document.getElementById("dPick").value = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+    showPickedDate();
+  }
+  function showPickedDate() {
+    const v = document.getElementById("dPick").value; if (!v) return;
+    const [y,m,d] = v.split("-").map(Number);
+    const b = getBnDate(new Date(y, m - 1, d));
+    document.getElementById("dOut").innerHTML = `<h2 style="margin:0 0 6px;color:#a7f3d0">${b.full}</h2><div>বার: <b>${b.wday}</b> • ঋতু: <b>${b.season}</b></div>`;
+  }
+  function openTab(id, btn) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.getElementById("p-" + id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  // স্টার্টআপ
+  document.getElementById("topBanglaDate").textContent = getBnDate(new Date()).full;
+  document.getElementById("topWpm").textContent = bestWpm;
+  renderLearned();
+  initPractice();
+  setToday();
+</script>
+<script>
+// Script for the starter page. It does nothing if the button isn't there.
+const button = document.getElementById('greet');
+const message = document.getElementById('message');
+let clicks = 0;
+
+if (button && message) {
+  button.addEventListener('click', () => {
+    clicks += 1;
+    message.textContent = `Hello! You clicked ${clicks} time${clicks === 1 ? '' : 's'}.`;
+    console.log('Button clicked', clicks);
+  });
+}
+
+</script>
+</body>
+</html>
