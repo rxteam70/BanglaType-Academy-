@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BanglaType Arcade 20 — ২০ গেম, ১০৫+ কোর্স, টাইপ টেস্ট, YouTube ও AI</title>
+  <title>BanglaType Arcade 20 + Kagoj.ai — ২০ গেম, ১০৫+ কোর্স, টাইপ টেস্ট, YouTube ও AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -30,10 +30,9 @@
     textarea:focus,input:focus{border-color:var(--acc)}
     .grid2{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}.split2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     @media(max-width:920px){.grid2,.split2{grid-template-columns:1fr}}
-    /* 20 Games Grid */
     .g20-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:7px;margin-bottom:14px}
     .g20-card{background:var(--sur);border:1px solid var(--brd);border-radius:10px;padding:8px;cursor:pointer;text-align:center;transition:0.12s}
-    .g20-card:hover{border-color:var(--acc);transform:translateY(-1px)}.g20-card.active{background:var(--inds);border-color:var(--ind)}
+    .g20-card:hover{border-color:var(--acc)}.g20-card.active{background:var(--inds);border-color:var(--ind)}
     .g20-card .ico{font-size:20px}.g20-card .nm{font-size:12px;font-weight:700;display:block}.g20-card .hs{font-size:10.5px;color:var(--acc)}
     .abox{position:relative;height:285px;background:var(--bg);border:1px solid var(--brd);border-radius:12px;overflow:hidden;margin:10px 0}
     .ent{position:absolute;background:var(--card2);border:1px solid var(--ind);color:#fff;padding:5px 12px;border-radius:999px;font-size:15.5px;font-weight:700;white-space:nowrap}
@@ -47,7 +46,6 @@
     .boss-stage{text-align:center;padding:24px;background:var(--bg);border:1px solid var(--brd);border-radius:12px;margin:10px 0}
     .hp-bar{height:12px;background:var(--card);border-radius:999px;overflow:hidden;margin:8px auto;max-width:420px}
     .hp-fill{height:100%;background:var(--red);transition:width 0.2s}
-    /* Course & Type Test */
     .ubtn{background:var(--card);border:1px solid var(--brd);color:var(--mut);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600}.ubtn.active{background:var(--inds);border-color:var(--ind);color:#fff}
     .ls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px;margin:10px 0 12px}
     .ls-card{background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:8px;cursor:pointer;position:relative;font-size:12px}
@@ -65,6 +63,7 @@
     .sstrip{min-height:40px;background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:5px 9px;margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
     .pill{background:var(--card);border:1px solid var(--brd);padding:3px 10px;border-radius:999px;font-size:13px;cursor:pointer}.pill.active{background:var(--acc);color:#fff;font-weight:700}
     .mut{font-size:12px;color:var(--mut)}
+    .kagoj-box{margin-top:14px;padding:14px;border-radius:12px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.35)}
   </style>
 </head>
 <body>
@@ -72,7 +71,7 @@
 <header class="topbar">
   <div class="brand">
     <div class="logo">20</div>
-    <div><h1>BanglaType Arcade 20</h1><p>২০টি গেম • ১০৫+ কোর্স • টাইপ টেস্ট • YouTube • বাংলিশ AI • পঞ্জিকা</p></div>
+    <div><h1>BanglaType Arcade 20 + Kagoj.ai</h1><p>২০ গেম • ১০৫+ কোর্স • টাইপ টেস্ট • YouTube • Kagoj.ai ও অফলাইন AI • পঞ্জিকা</p></div>
   </div>
   <div class="row">
     <span class="chip">📅 <span id="topDate"></span></span>
@@ -87,11 +86,11 @@
 </header>
 
 <nav class="nav">
-  <button class="nbtn active" onclick="goTab('games',this)">🎮 ২০ গেমস (Arcade)</button>
+  <button class="nbtn active" onclick="goTab('games',this)">🎮 ২০ গেমস</button>
   <button class="nbtn" onclick="goTab('course',this)">🎓 ১০৫+ কোর্স</button>
   <button class="nbtn" onclick="goTab('typetest',this)">⏱️ টাইপ টেস্ট</button>
   <button class="nbtn" onclick="goTab('youtube',this)">▶️ YouTube স্টুডিও</button>
-  <button class="nbtn" onclick="goTab('banglish',this)">🔥 বাংলিশ ও AI</button>
+  <button class="nbtn" onclick="goTab('banglish',this)">🔥 বাংলিশ ও Kagoj.ai</button>
   <button class="nbtn" onclick="goTab('dict',this)">📚 শব্দভাণ্ডার</button>
   <button class="nbtn" onclick="goTab('calendar',this)">📅 বাংলা পঞ্জিকা</button>
 </nav>
@@ -102,10 +101,7 @@
     <div class="g20-grid" id="g20Grid"></div>
     <div class="card">
       <div class="row between">
-        <div>
-          <h2 id="gmTitle" style="margin:0;font-size:18px;">🚀 ১. রকেট রেস</h2>
-          <span class="mut" id="gmDesc">শব্দ লিখে Space চাপুন — AI বটের আগে জিতুন!</span>
-        </div>
+        <div><h2 id="gmTitle" style="margin:0;font-size:18px;">🚀 ১. রকেট রেস</h2><span class="mut" id="gmDesc">শব্দ লিখে Space চাপুন — AI বটের আগে জিতুন!</span></div>
         <div class="row">
           <span class="chip">❤️ <b id="gmLiv">3</b></span>
           <span class="chip">🎯 স্কোর: <b id="gmSc">0</b></span>
@@ -113,13 +109,8 @@
           <button class="btn pri" onclick="startCurGame()">▶ শুরু / রিস্টার্ট</button>
         </div>
       </div>
-
       <div id="gmStage"></div>
-
-      <div class="row" style="margin-top:10px;">
-        <input type="text" id="gmIn" placeholder="এখানে টাইপ করুন..." style="flex:1;" autocomplete="off" />
-        <span class="chip" id="gmPrev" style="padding:10px 15px;font-size:16px;">প্রিভিউ</span>
-      </div>
+      <div class="row" style="margin-top:10px;"><input type="text" id="gmIn" placeholder="এখানে টাইপ করুন..." style="flex:1;" autocomplete="off" /><span class="chip" id="gmPrev" style="padding:10px 15px;font-size:16px;">প্রিভিউ</span></div>
       <div id="gmMsg" class="mut" style="margin-top:6px;color:var(--acc);font-weight:700;"></div>
     </div>
   </section>
@@ -173,7 +164,7 @@
     </div>
   </section>
 
-  <!-- 5. BANGLISH & AI -->
+  <!-- 5. BANGLISH & KAGOJ.AI -->
   <section id="v-banglish" class="view">
     <div class="split2">
       <div class="card">
@@ -182,9 +173,28 @@
         <textarea id="spOutBox" style="height:150px;margin-top:8px;color:#6ee7b7;" readonly placeholder="লাইভ ফলাফল..."></textarea>
       </div>
       <div class="card">
-        <div class="row between" style="margin-bottom:8px;"><h3 style="margin:0;">✍️ স্মার্ট AI রাইটার</h3><div class="row"><button class="btn pri" onclick="polishEd()">✨ AI শুদ্ধি</button><button class="btn" onclick="expDoc()">📄 Word</button></div></div>
+        <div class="row between" style="margin-bottom:8px;"><h3 style="margin:0;">✍️ স্মার্ট AI রাইটার</h3><div class="row"><button class="btn pri" onclick="polishEd()">✨ অফলাইন AI শুদ্ধি</button><button class="btn" onclick="expDoc()">📄 Word</button></div></div>
         <div class="sstrip" id="sStrip"><span class="mut">সাজেশন...</span></div>
-        <textarea id="ed" style="height:245px;" placeholder="বাংলিশ লিখে Space চাপুন..."></textarea>
+        <textarea id="ed" style="height:185px;" placeholder="বাংলিশ লিখে Space চাপুন..."></textarea>
+
+        <!-- KAGOJ.AI CONNECTOR -->
+        <div class="kagoj-box">
+          <div class="row between" style="margin-bottom:6px;">
+            <b style="font-size:13.5px;color:#c7d2fe;">🔌 Kagoj.ai ফ্রি API (বাংলাদেশ ICT বিভাগ)</b>
+            <button class="btn ai" onclick="scanKagojApi()">🔍 Kagoj.ai স্ক্যান</button>
+          </div>
+          <div class="row" style="margin-bottom:6px;">
+            <select id="kagojSelect" onchange="document.getElementById('kagojEp').value=this.value" style="flex:1;padding:6px;font-size:12.5px;">
+              <option value="https://kagoj.ai/api/?format=json">https://kagoj.ai/api/?format=json (Root API)</option>
+            </select>
+          </div>
+          <div class="row" style="margin-bottom:6px;">
+            <input type="text" id="kagojEp" value="https://kagoj.ai/api/?format=json" placeholder="Kagoj.ai Endpoint URL" style="flex:2;padding:6px;font-size:12.5px;" />
+            <input type="text" id="kagojField" value="text" placeholder="JSON Key (text)" style="flex:1;padding:6px;font-size:12.5px;" />
+            <button class="btn pri" onclick="callKagojApi()">✨ পাঠান</button>
+          </div>
+          <div id="kagojStatus" class="mut" style="color:#a7f3d0;"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -208,7 +218,6 @@
 </main>
 
 <script>
-  // === ১. সাউন্ড ও বাংলা পঞ্জিকা ===
   let snd=true, actx=null;
   function playS(f=540,d=0.04,t="triangle"){if(!snd)return;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(0.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch{}}
   function toggleSound(){snd=!snd;document.getElementById("sndBtn").textContent=snd?"🔊 সাউন্ড: ON":"🔇 সাউন্ড: OFF";}
@@ -225,7 +234,6 @@
     return {day,month:c[0],year:by,season:c[3],wday:WDAYS[d.getDay()],full:`${toBn(day)} ${c[0]}, ${toBn(by)} বঙ্গাব্দ`};
   }
 
-  // === ২. বাংলা-বাংলিশ ইঞ্জিন ===
   const ROOTS={
     "kmn":"কেমন","vlo":"ভালো","valo":"ভালো","bhalo":"ভালো","bholo":"ভালো","onk":"অনেক","onek":"অনেক","ekdm":"একদম","thk":"ঠিক","thik":"ঠিক",
     "ass":"আসসালামু আলাইকুম","alh":"আলহামদুলিল্লাহ","insh":"ইনশাআল্লাহ","gm":"শুভ সকাল","gn":"শুভ রাত্রি","ty":"ধন্যবাদ",
@@ -265,7 +273,7 @@
   function addXP(p,w=0){st.xp+=p;if(w>st.wpm)st.wpm=w;sv("ba20_st",st);updHead();}
   function updHead(){document.getElementById("topXp").textContent=st.xp;document.getElementById("topWpm").textContent=st.wpm;document.getElementById("topDone").textContent=`${st.done.length}/105`;}
 
-  // === ৩. ২০টি খেলার উপযোগী গেম ইঞ্জিন ===
+  // === ৩. ২০টি গেম ===
   const POOL=[{bn:"বাংলা",h:"bangla"},{bn:"দেশ",h:"desh"},{bn:"নদী",h:"nodi"},{bn:"আকাশ",h:"akash"},{bn:"ফুল",h:"phul"},{bn:"সময়",h:"shomoy"},{bn:"বন্ধু",h:"bondhu"},{bn:"আলো",h:"alo"},{bn:"কাজ",h:"kaj"},{bn:"রকেট",h:"rocket"},{bn:"বিজ্ঞান",h:"biggan"},{bn:"সূর্য",h:"surjo"},{bn:"বৃষ্টি",h:"brishti"},{bn:"পাখি",h:"pakhi"},{bn:"চাঁদ",h:"chand"},{bn:"ধন্যবাদ",h:"dhonnobad"}];
   const GAMES=[
     {id:"rocket",ico:"🚀",nm:"১. রকেট রেস",type:"race",p1:"🚀",p2:"🤖",desc:"AI বটের আগে রকেট ফিনিশ লাইনে নিন (Space চাপুন)"},
@@ -292,99 +300,54 @@
 
   let curG=GAMES[0], gInts=[], gLiv=3, gSc=0, gEnts=[], gCur=null, gIdx=0, gBot=2, gBar=100, bossHp=100, bricks=[];
   function stopGames(){gInts.forEach(clearInterval);gInts=[];}
-  function renderG20(){
-    document.getElementById("g20Grid").innerHTML=GAMES.map(g=>`<div class="g20-card ${g.id===curG.id?'active':''}" onclick="selGame('${g.id}')"><span class="ico">${g.ico}</span><span class="nm">${g.nm}</span><span class="hs">সেরা: ${st.hi[g.id]||0}</span></div>`).join("");
-  }
-  function selGame(id){
-    stopGames(); curG=GAMES.find(g=>g.id===id);
-    document.getElementById("gmTitle").textContent=`${curG.ico} ${curG.nm}`;
-    document.getElementById("gmDesc").textContent=curG.desc;
-    document.getElementById("gmHi").textContent=st.hi[curG.id]||0;
-    document.getElementById("gmMsg").textContent=""; document.getElementById("gmIn").value="";
-    renderG20(); startCurGame();
-  }
-  function setGmScore(sc, lv=gLiv){
-    gSc=sc; gLiv=lv;
-    document.getElementById("gmSc").textContent=sc; document.getElementById("gmLiv").textContent=lv;
-    if(sc>(st.hi[curG.id]||0)){st.hi[curG.id]=sc; sv("ba20_st",st); document.getElementById("gmHi").textContent=sc; renderG20();}
-  }
+  function renderG20(){document.getElementById("g20Grid").innerHTML=GAMES.map(g=>`<div class="g20-card ${g.id===curG.id?'active':''}" onclick="selGame('${g.id}')"><span class="ico">${g.ico}</span><span class="nm">${g.nm}</span><span class="hs">সেরা: ${st.hi[g.id]||0}</span></div>`).join("");}
+  function selGame(id){stopGames();curG=GAMES.find(g=>g.id===id);document.getElementById("gmTitle").textContent=`${curG.ico} ${curG.nm}`;document.getElementById("gmDesc").textContent=curG.desc;document.getElementById("gmHi").textContent=st.hi[curG.id]||0;document.getElementById("gmMsg").textContent="";document.getElementById("gmIn").value="";renderG20();startCurGame();}
+  function setGmScore(sc,lv=gLiv){gSc=sc;gLiv=lv;document.getElementById("gmSc").textContent=sc;document.getElementById("gmLiv").textContent=lv;if(sc>(st.hi[curG.id]||0)){st.hi[curG.id]=sc;sv("ba20_st",st);document.getElementById("gmHi").textContent=sc;renderG20();}}
 
   function startCurGame(){
     stopGames(); gEnts=[]; gIdx=0; gBot=2; gBar=100; bossHp=100; setGmScore(0,3);
-    const stg=document.getElementById("gmStage"), inp=document.getElementById("gmIn");
-    inp.value=""; inp.disabled=false; inp.focus(); document.getElementById("gmMsg").textContent="";
-
+    const stg=document.getElementById("gmStage"), inp=document.getElementById("gmIn"); inp.value=""; inp.disabled=false; inp.focus(); document.getElementById("gmMsg").textContent="";
     if(curG.type==="race"){
       gCur=POOL[Math.floor(Math.random()*POOL.length)];
       stg.innerHTML=`<div class="track"><div class="lane"><span class="mut">আপনি</span><span class="racer" id="p1R">${curG.p1}</span><span style="position:absolute;right:12px;">🏁</span></div><div class="lane"><span class="mut">প্রতিপক্ষ</span><span class="racer" id="p2R">${curG.p2}</span><span style="position:absolute;right:12px;">🏁</span></div></div><div class="tbox" id="rWord" style="justify-content:center;font-size:28px;">${gCur.bn} <small style="color:#fde68a;font-size:15px;">(${gCur.h})</small></div>`;
-      gInts.push(setInterval(()=>{gBot+=3;const el=document.getElementById("p2R");if(el)el.style.left=Math.min(88,gBot)+"%";if(gBot>=88){stopGames();playS(200,0.2,"sawtooth");document.getElementById("gmMsg").textContent="প্রতিপক্ষ জিতে গেছে! আবার চেষ্টা করুন।";}},950));
-    }
-    else if(curG.type==="spawn"){
-      stg.innerHTML=`<div class="abox" id="sBox"></div>`;
-      const box=document.getElementById("sBox");
-      const spawn=()=>{
-        const p=POOL[Math.floor(Math.random()*POOL.length)], el=document.createElement("div");
-        el.className="ent"; el.innerHTML=`${curG.icon} ${p.bn}<small>${p.h}</small>`;
-        let x=15+Math.random()*Math.max(80,box.clientWidth-150), y=10+Math.random()*200;
-        if(curG.dir==="down")y=0; else if(curG.dir==="up")y=260; else if(curG.dir==="right")x=0; else if(curG.dir==="left")x=Math.max(150,box.clientWidth-120);
-        el.style.left=x+"px"; el.style.top=y+"px"; box.appendChild(el);
-        gEnts.push({bn:p.bn,x,y,ttl:90,dx:(Math.random()-.5)*2,el});
-      };
+      gInts.push(setInterval(()=>{gBot+=3;const el=document.getElementById("p2R");if(el)el.style.left=Math.min(88,gBot)+"%";if(gBot>=88){stopGames();playS(200,0.2,"sawtooth");document.getElementById("gmMsg").textContent="প্রতিপক্ষ জিতে গেছে!";}},950));
+    } else if(curG.type==="spawn"){
+      stg.innerHTML=`<div class="abox" id="sBox"></div>`; const box=document.getElementById("sBox");
+      const spawn=()=>{const p=POOL[Math.floor(Math.random()*POOL.length)],el=document.createElement("div");el.className="ent";el.innerHTML=`${curG.icon} ${p.bn}<small>${p.h}</small>`;let x=15+Math.random()*Math.max(80,box.clientWidth-150),y=10+Math.random()*200;if(curG.dir==="down")y=0;else if(curG.dir==="up")y=260;else if(curG.dir==="right")x=0;else if(curG.dir==="left")x=Math.max(150,box.clientWidth-120);el.style.left=x+"px";el.style.top=y+"px";box.appendChild(el);gEnts.push({bn:p.bn,x,y,ttl:90,dx:(Math.random()-.5)*2,el});};
       spawn(); gInts.push(setInterval(spawn,2000));
-      gInts.push(setInterval(()=>{
-        const maxW=box.clientWidth-100;
-        for(let i=gEnts.length-1;i>=0;i--){
-          const e=gEnts[i];
-          if(curG.dir==="down")e.y+=1.6; else if(curG.dir==="up")e.y-=1.5; else if(curG.dir==="right")e.x+=2.0; else if(curG.dir==="left")e.x-=2.0;
-          else{e.x=Math.max(10,Math.min(maxW,e.x+e.dx)); e.ttl--;}
-          e.el.style.left=e.x+"px"; e.el.style.top=e.y+"px";
-          const out=(curG.dir==="down"&&e.y>255)||(curG.dir==="up"&&e.y<-35)||(curG.dir==="right"&&e.x>maxW)||(curG.dir==="left"&&e.x<5)||(curG.dir==="bob"&&e.ttl<=0);
-          if(out){e.el.remove();gEnts.splice(i,1);setGmScore(gSc,gLiv-1);if(gLiv<=0){stopGames();document.getElementById("gmMsg").textContent=`💥 গেম ওভার! ফাইনাল স্কোর: ${gSc}`;break;}}
-        }
-      },55));
-    }
-    else if(curG.type==="brick"){
+      gInts.push(setInterval(()=>{const maxW=box.clientWidth-100;for(let i=gEnts.length-1;i>=0;i--){const e=gEnts[i];if(curG.dir==="down")e.y+=1.6;else if(curG.dir==="up")e.y-=1.5;else if(curG.dir==="right")e.x+=2.0;else if(curG.dir==="left")e.x-=2.0;else{e.x=Math.max(10,Math.min(maxW,e.x+e.dx));e.ttl--;}e.el.style.left=e.x+"px";e.el.style.top=e.y+"px";const out=(curG.dir==="down"&&e.y>255)||(curG.dir==="up"&&e.y<-35)||(curG.dir==="right"&&e.x>maxW)||(curG.dir==="left"&&e.x<5)||(curG.dir==="bob"&&e.ttl<=0);if(out){e.el.remove();gEnts.splice(i,1);setGmScore(gSc,gLiv-1);if(gLiv<=0){stopGames();document.getElementById("gmMsg").textContent=`💥 গেম ওভার! স্কোর: ${gSc}`;break;}}}},55));
+    } else if(curG.type==="brick"){
       bricks=Array.from({length:8},()=>POOL[Math.floor(Math.random()*POOL.length)]);
-      stg.innerHTML=`<div class="abox"><div class="brick-grid" id="bGrid">${bricks.map((b,i)=>`<div class="brick" id="bk${i}">${b.bn}<div style="font-size:11px;color:#fde68a;">${b.h}</div></div>`).join("")}</div></div>`;
-    }
-    else if(curG.type==="timer"){
+      stg.innerHTML=`<div class="abox"><div class="brick-grid">${bricks.map((b,i)=>`<div class="brick" id="bk${i}">${b.bn}<div style="font-size:11px;color:#fde68a;">${b.h}</div></div>`).join("")}</div></div>`;
+    } else if(curG.type==="timer"){
       stg.innerHTML=`<div class="boss-stage"><div id="tmWord" style="font-size:44px;font-weight:700;color:#6ee7b7;"></div><div id="tmHint" class="mut"></div><div class="hp-bar"><div id="tmBar" class="hp-fill" style="background:var(--amb);width:100%;"></div></div></div>`;
       nextTimerPrompt();
-    }
-    else if(curG.type==="quiz"){
+    } else if(curG.type==="quiz"){
       stg.innerHTML=`<div class="boss-stage"><div id="qzWord" style="font-size:38px;font-weight:700;color:#c7d2fe;"></div><div id="qzSub" class="mut" style="margin-top:6px;"></div></div>`;
       nextQuizPrompt();
-    }
-    else if(curG.type==="boss"){
+    } else if(curG.type==="boss"){
       gCur=POOL[Math.floor(Math.random()*POOL.length)];
       stg.innerHTML=`<div class="boss-stage"><div style="font-size:52px;">🐉</div><div>ড্রাগন বস HP: <b id="bHpTxt">100</b>/100</div><div class="hp-bar"><div id="bHpBar" class="hp-fill" style="width:100%;"></div></div><div id="bWord" style="font-size:32px;font-weight:700;color:#fde68a;margin-top:10px;">${gCur.bn} (${gCur.h})</div></div>`;
       gInts.push(setInterval(()=>{setGmScore(gSc,gLiv-1);playS(200,0.1,"sawtooth");if(gLiv<=0){stopGames();document.getElementById("gmMsg").textContent="🔥 ড্রাগন জিতে গেছে!";}},5500));
     }
   }
-
   const ALPHA_RUSH=[{bn:"অ",h:"o"},{bn:"আ",h:"a"},{bn:"ই",h:"i"},{bn:"উ",h:"u"},{bn:"এ",h:"e"},{bn:"ক",h:"k"},{bn:"গ",h:"g"},{bn:"জ",h:"j"},{bn:"ত",h:"t"},{bn:"দ",h:"d"},{bn:"ন",h:"n"},{bn:"প",h:"p"},{bn:"ব",h:"b"},{bn:"ম",h:"m"},{bn:"র",h:"r"},{bn:"ল",h:"l"},{bn:"স",h:"s"},{bn:"হ",h:"h"}];
   function nextTimerPrompt(){
-    clearInterval(gInts[0]); gInts=[]; gBar=100;
-    if(curG.mode==="alpha") gCur=ALPHA_RUSH[Math.floor(Math.random()*ALPHA_RUSH.length)];
-    else gCur=POOL[Math.floor(Math.random()*POOL.length)];
-    const wEl=document.getElementById("tmWord"), hEl=document.getElementById("tmHint");
-    if(!wEl)return;
+    clearInterval(gInts[0]); gInts=[]; gBar=100; gCur=curG.mode==="alpha"?ALPHA_RUSH[Math.floor(Math.random()*ALPHA_RUSH.length)]:POOL[Math.floor(Math.random()*POOL.length)];
+    const wEl=document.getElementById("tmWord"), hEl=document.getElementById("tmHint"); if(!wEl)return;
     wEl.textContent=gCur.bn; hEl.textContent=curG.mode==="mem"?"২ সেকেন্ড দেখে মনে রাখুন!":`হিন্ট: ${gCur.h}`;
     if(curG.mode==="mem") setTimeout(()=>{if(wEl&&curG.mode==="mem")wEl.textContent="❓ মনে করে লিখে Space চাপুন";},1800);
-    if(curG.mode==="blitz"||curG.mode==="bomb"){
-      gInts.push(setInterval(()=>{gBar-=2;const b=document.getElementById("tmBar");if(b)b.style.width=gBar+"%";if(gBar<=0){playS(210,0.12,"sawtooth");setGmScore(gSc,gLiv-1);if(gLiv<=0){stopGames();document.getElementById("gmMsg").textContent="💥 সময় শেষ! স্কোর: "+gSc;}else nextTimerPrompt();}},100));
-    }
+    if(curG.mode==="blitz"||curG.mode==="bomb") gInts.push(setInterval(()=>{gBar-=2;const b=document.getElementById("tmBar");if(b)b.style.width=gBar+"%";if(gBar<=0){playS(210,0.12,"sawtooth");setGmScore(gSc,gLiv-1);if(gLiv<=0){stopGames();document.getElementById("gmMsg").textContent="💥 সময় শেষ! স্কোর: "+gSc;}else nextTimerPrompt();}},100));
   }
-
-  const SCRAM_Q=[{q:"লাংবা",a:"বাংলা",h:"bangla"},{q:"দীন",a:"নদী",h:"nodi"},{q:"কাশআ",a:"আকাশ",h:"akash"},{q:"ময়স",a:"সময়",h:"shomoy"},{q:"রসুন্দ",a:"সুন্দর",h:"sundor"},{q:"লোআ",a:"আলো",h:"alo"},{q:"খীপা",a:"পাখি",h:"pakhi"}];
+  const SCRAM_Q=[{q:"লাংবা",a:"বাংলা",h:"bangla"},{q:"দীন",a:"নদী",h:"nodi"},{q:"কাশআ",a:"আকাশ",h:"akash"},{q:"ময়স",a:"সময়",h:"shomoy"},{q:"রসুন্দ",a:"সুন্দর",h:"sundor"}];
   const SPELL_Q=[{q:"জানিনা",a:"জানি না",h:"jani na"},{q:"কিভাবে",a:"কীভাবে",h:"kivabe"},{q:"তৈরী",a:"তৈরি",h:"toiri"},{q:"ভাল",a:"ভালো",h:"bhalo"}];
-  const REV_Q=[{q:"লাংবা",a:"বাংলা",h:"bangla"},{q:"দেন",a:"নদী",h:"nodi"},{q:"জাক",a:"কাজ",h:"kaj"},{q:"য়মস",a:"সময়",h:"shomoy"},{q:"লোআ",a:"আলো",h:"alo"}];
+  const REV_Q=[{q:"লাংবা",a:"বাংলা",h:"bangla"},{q:"দেন",a:"নদী",h:"nodi"},{q:"জাক",a:"কাজ",h:"kaj"},{q:"য়মস",a:"সময়",h:"shomoy"}];
   function nextQuizPrompt(){
     const qEl=document.getElementById("qzWord"), sEl=document.getElementById("qzSub");
-    if(curG.mode==="scramble"){const p=SCRAM_Q[Math.floor(Math.random()*SCRAM_Q.length)];gCur={bn:p.a,h:p.h};qEl.textContent=p.q;sEl.textContent="অক্ষর সাজিয়ে সঠিক শব্দ লিখুন";}
-    else if(curG.mode==="spell"){const p=SPELL_Q[Math.floor(Math.random()*SPELL_Q.length)];gCur={bn:p.a,h:p.h};qEl.textContent=p.q;sEl.textContent=`ভুল বানান ঠিক করুন (হিন্ট: ${p.h})`;}
-    else if(curG.mode==="reverse"){const p=REV_Q[Math.floor(Math.random()*REV_Q.length)];gCur={bn:p.a,h:p.h};qEl.textContent=p.q;sEl.textContent="উল্টো লেখা শব্দ সোজা করে লিখুন";}
-    else{gCur=POOL[Math.floor(Math.random()*POOL.length)];qEl.innerHTML=`<button class="btn ai" onclick="speakWord('${gCur.bn}')">🔊 শব্দটি শুনুন</button>`;sEl.innerHTML=`<button class="btn" onclick="this.textContent='${gCur.bn}'">👁️ দেখুন</button>`;speakWord(gCur.bn);}
+    if(curG.mode==="scramble"){const p=SCRAM_Q[Math.floor(Math.random()*SCRAM_Q.length)];gCur={bn:p.a,h:p.h};qEl.textContent=p.q;sEl.textContent="সাজিয়ে লিখুন";}
+    else if(curG.mode==="spell"){const p=SPELL_Q[Math.floor(Math.random()*SPELL_Q.length)];gCur={bn:p.a,h:p.h};qEl.textContent=p.q;sEl.textContent=`শুদ্ধ বানান লিখুন (${p.h})`;}
+    else if(curG.mode==="reverse"){const p=REV_Q[Math.floor(Math.random()*REV_Q.length)];gCur={bn:p.a,h:p.h};qEl.textContent=p.q;sEl.textContent="উল্টো লেখা সোজা করে লিখুন";}
+    else{gCur=POOL[Math.floor(Math.random()*POOL.length)];qEl.innerHTML=`<button class="btn ai" onclick="speakWord('${gCur.bn}')">🔊 শুনুন</button>`;sEl.innerHTML=`<button class="btn" onclick="this.textContent='${gCur.bn}'">👁️ দেখুন</button>`;speakWord(gCur.bn);}
   }
   function speakWord(w){try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="bn-BD";u.rate=.85;window.speechSynthesis.speak(u);}catch{}}
 
@@ -392,39 +355,21 @@
   gmIn.addEventListener("input",()=>{
     const v=gmIn.value.trim(); document.getElementById("gmPrev").textContent=v?getCands(v)[0]:"প্রিভিউ";
     if(!v)return; const cands=getCands(v);
-    if(curG.type==="spawn"){
-      const hit=gEnts.findIndex(e=>cands.includes(e.bn));
-      if(hit!==-1){playS(760,0.05);gEnts[hit].el.remove();gEnts.splice(hit,1);setGmScore(gSc+10);addXP(5);gmIn.value="";}
-    } else if(curG.type==="brick"){
-      const hit=bricks.findIndex((b,i)=>b&&cands.includes(b.bn));
-      if(hit!==-1){playS(660,0.05);bricks[hit]=null;document.getElementById("bk"+hit).classList.add("gone");setGmScore(gSc+15);addXP(5);gmIn.value="";if(bricks.every(x=>!x)){document.getElementById("gmMsg").textContent="🧱 সব দেয়াল ভেঙেছেন! নতুন দেয়াল আসছে...";setTimeout(startCurGame,900);}}
-    } else if(curG.type==="timer" && curG.mode!=="mem"){
-      if(v===gCur.h||cands.includes(gCur.bn)){playS(740,0.04);setGmScore(gSc+10);addXP(5);gmIn.value="";nextTimerPrompt();}
-    }
+    if(curG.type==="spawn"){const h=gEnts.findIndex(e=>cands.includes(e.bn));if(h!==-1){playS(760,0.05);gEnts[h].el.remove();gEnts.splice(h,1);setGmScore(gSc+10);addXP(5);gmIn.value="";}}
+    else if(curG.type==="brick"){const h=bricks.findIndex(b=>b&&cands.includes(b.bn));if(h!==-1){playS(660,0.05);bricks[h]=null;document.getElementById("bk"+h).classList.add("gone");setGmScore(gSc+15);addXP(5);gmIn.value="";if(bricks.every(x=>!x))setTimeout(startCurGame,700);}}
+    else if(curG.type==="timer"&&curG.mode!=="mem"){if(v===gCur.h||cands.includes(gCur.bn)){playS(740,0.04);setGmScore(gSc+10);addXP(5);gmIn.value="";nextTimerPrompt();}}
   });
   gmIn.addEventListener("keydown",e=>{
     if(e.key===" "||e.key==="Enter"){
-      e.preventDefault(); const v=gmIn.value.trim(); if(!v)return;
-      const dec=decStr(v);
-      if(curG.type==="race"&&getCands(v).includes(gCur.bn)){
-        playS(700,0.05); gIdx++; gmIn.value=""; setGmScore(gSc+10); addXP(5);
-        document.getElementById("p1R").style.left=Math.min(88,2+gIdx*9)+"%";
-        if(gIdx>=10){stopGames();addXP(40);document.getElementById("gmMsg").textContent="🏆 আপনি রেস জিতেছেন! (+40 XP)";}
-        else{gCur=POOL[Math.floor(Math.random()*POOL.length)];document.getElementById("rWord").innerHTML=`${gCur.bn} <small style="color:#fde68a;font-size:15px;">(${gCur.h})</small>`;}
-      } else if(curG.type==="timer"&&curG.mode==="mem"&&getCands(v).includes(gCur.bn)){
-        playS(780,0.05); setGmScore(gSc+20); addXP(10); gmIn.value=""; nextTimerPrompt();
-      } else if(curG.type==="quiz"&&(dec===gCur.bn||getCands(v).includes(gCur.bn))){
-        playS(750,0.05); setGmScore(gSc+15); addXP(8); gmIn.value=""; nextQuizPrompt();
-      } else if(curG.type==="boss"&&getCands(v).includes(gCur.bn)){
-        playS(860,0.05); bossHp=Math.max(0,bossHp-15); gmIn.value=""; setGmScore(gSc+15); addXP(8);
-        document.getElementById("bHpTxt").textContent=bossHp; document.getElementById("bHpBar").style.width=bossHp+"%";
-        if(bossHp<=0){stopGames();addXP(80);document.getElementById("gmMsg").textContent="👑 ড্রাগন পরাজিত! (+80 XP)";}
-        else{gCur=POOL[Math.floor(Math.random()*POOL.length)];document.getElementById("bWord").textContent=`${gCur.bn} (${gCur.h})`;}
-      }
+      e.preventDefault(); const v=gmIn.value.trim(); if(!v)return; const dec=decStr(v);
+      if(curG.type==="race"&&getCands(v).includes(gCur.bn)){playS(700,0.05);gIdx++;gmIn.value="";setGmScore(gSc+10);addXP(5);document.getElementById("p1R").style.left=Math.min(88,2+gIdx*9)+"%";if(gIdx>=10){stopGames();addXP(40);document.getElementById("gmMsg").textContent="🏆 আপনি রেস জিতেছেন! (+40 XP)";}else{gCur=POOL[Math.floor(Math.random()*POOL.length)];document.getElementById("rWord").innerHTML=`${gCur.bn} <small style="color:#fde68a;font-size:15px;">(${gCur.h})</small>`;}}
+      else if(curG.type==="timer"&&curG.mode==="mem"&&getCands(v).includes(gCur.bn)){playS(780,0.05);setGmScore(gSc+20);addXP(10);gmIn.value="";nextTimerPrompt();}
+      else if(curG.type==="quiz"&&(dec===gCur.bn||getCands(v).includes(gCur.bn))){playS(750,0.05);setGmScore(gSc+15);addXP(8);gmIn.value="";nextQuizPrompt();}
+      else if(curG.type==="boss"&&getCands(v).includes(gCur.bn)){playS(860,0.05);bossHp=Math.max(0,bossHp-15);gmIn.value="";setGmScore(gSc+15);addXP(8);document.getElementById("bHpTxt").textContent=bossHp;document.getElementById("bHpBar").style.width=bossHp+"%";if(bossHp<=0){stopGames();addXP(80);document.getElementById("gmMsg").textContent="👑 ড্রাগন পরাজিত! (+80 XP)";}else{gCur=POOL[Math.floor(Math.random()*POOL.length)];document.getElementById("bWord").textContent=`${gCur.bn} (${gCur.h})`;}}
     }
   });
 
-  // === ৪. ১০৫+ কোর্স, টাইপ টেস্ট, YouTube, বাংলিশ, শব্দভাণ্ডার, পঞ্জিকা ===
+  // === ৪. ১০৫+ কোর্স, টাইপ টেস্ট, YouTube, Kagoj.ai, শব্দভাণ্ডার ও পঞ্জিকা ===
   const UNITS=[{n:"১. বর্ণমালা",p:["অ","আ","ই","ঈ","উ","ঊ","এ","ঐ","ও","ঔ","ক","খ","গ","ঘ","চ","ছ","জ","ট","ত","দ","ন","প","ব","ভ","ম","র","ল","শ","স","হ"]},{n:"২. সহজ শব্দ",p:["আমি","তুমি","সে","আমরা","আপনি","ভালো","আছি","কেমন","আছেন","আমার","দেশ","নাম","কি","না","হ্যাঁ","সব","অনেক"]},{n:"৩. প্রকৃতি",p:["নদী","ফুল","আকাশ","পাখি","চাঁদ","সূর্য","বৃষ্টি","বাতাস","গাছ","গ্রাম","শহর","আলো","সাগর","পাহাড়"]},{n:"৪. যুক্তবর্ণ",p:["বাংলাদেশ","সুন্দর","প্রথম","স্বাধীন","বিজ্ঞান","শব্দ","বন্ধু","শিক্ষা","ক্ষমতা","ধর্ম","কর্ম","বর্তমান","নির্বাচন","পরিবর্তন"]},{n:"৫. সংখ্যা ও বার",p:["এক","দুই","তিন","চার","পাঁচ","দশ","শনিবার","রবিবার","সোমবার","মঙ্গলবার","বুধবার","শুক্রবার","আজ","কাল"]},{n:"৬. ১২ মাস",p:["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"]},{n:"৭. ক্রিয়া ও বিভক্তি",p:["করছি","করেছেন","করব","দেখব","লিখেছি","পারবেন","দেশের","ঢাকায়","বাড়িতে","বন্ধুদের","বইটি"]},{n:"৮. অফিস",p:["আসসালামু","আলাইকুম","ধন্যবাদ","স্যার","দয়া","ইমেইল","অফিস","আবেদন","ছুটি","কাজ","সমস্যা","সমাধান"]},{n:"৯. প্রযুক্তি",p:["কম্পিউটার","ল্যাপটপ","মোবাইল","ইন্টারনেট","সফটওয়্যার","কিবোর্ড","ইউটিউব","গেম","রকেট","বেলুন"]},{n:"১০. প্রো বাক্য",p:["আমাদের","প্রিয়","দেশ","বাংলাদেশ","সৌন্দর্যে","ভরপুর","সময়ের","কাজ","সময়ে","করতে","হবে"]}];
   const LESSONS=[]; let lid=1; UNITS.forEach((u,ui)=>{const c=ui<5?11:10;for(let k=0;k<c;k++){const ws=[];for(let j=0;j<6;j++)ws.push(u.p[(k*3+j)%u.p.length]);LESSONS.push({id:lid++,u:ui,t:`লেসন ${lid-1}`,w:ws});}});
   let curU=0, curLsId=1, cIdx=0, cSt=null, cAt=0, cEr=0;
@@ -437,7 +382,7 @@
 
   const TT_PARAS=["আমাদের প্রিয় দেশ বাংলাদেশ প্রকৃতির অপার সৌন্দর্যে ভরপুর। নদী আকাশ ফুল পাখি এবং সবুজ গ্রাম সবার মন জয় করে নেয়।","বর্তমান যুগে কম্পিউটার ও ইন্টারনেট মানুষের জীবন অনেক সহজ করেছে। পিসিতে দ্রুত বাংলা টাইপ করতে পারলে অফিসের কাজ দ্রুত শেষ হয়।"];
   let ttDur=60,ttLeft=60,ttInt=null,ttWs=[],ttI=0,ttOk=0,ttEr=0,ttOn=false;
-  function initTT(s=60){clearInterval(ttInt);ttDur=s;ttLeft=s;ttI=0;ttOk=0;ttEr=0;ttOn=false;const m=document.getElementById("ttMode").value;ttWs=m==="para"?TT_PARAS[Math.floor(Math.random()*TT_PARAS.length)].split(" "):(m==="conj"?UNITS[3].p:Array.from({length:25},()=>POOL[Math.floor(Math.random()*POOL.length)].bn));document.getElementById("ttLeft").textContent=s;document.getElementById("ttWpm").textContent=0;document.getElementById("ttAcc").textContent=100;document.getElementById("ttOk").textContent=0;document.getElementById("ttErr").textContent=0;document.getElementById("ttRes").textContent="";const i=document.getElementById("ttIn");i.value="";i.disabled=false;document.getElementById("ttTarget").innerHTML=ttWs.map((w,x)=>`<span class="tw ${x===0?'cur':''}">${w}</span>`).join("");}
+  function initTT(s=60){clearInterval(ttInt);ttDur=s;ttLeft=s;ttI=0;ttOk=0;ttEr=0;ttOn=false;const m=document.getElementById("ttMode").value;ttWs=m==="para"?TT_PARAS[Math.floor(Math.random()*TT_PARAS.length)].split(" "):(m==="conj"?UNITS[3].p:POOL.map(x=>x.bn));document.getElementById("ttLeft").textContent=s;document.getElementById("ttWpm").textContent=0;document.getElementById("ttAcc").textContent=100;document.getElementById("ttOk").textContent=0;document.getElementById("ttErr").textContent=0;document.getElementById("ttRes").textContent="";const i=document.getElementById("ttIn");i.value="";i.disabled=false;document.getElementById("ttTarget").innerHTML=ttWs.map((w,x)=>`<span class="tw ${x===0?'cur':''}">${w}</span>`).join("");}
   document.getElementById("ttIn").addEventListener("input",e=>{if(!ttOn&&e.target.value){ttOn=true;ttInt=setInterval(()=>{ttLeft--;document.getElementById("ttLeft").textContent=ttLeft;document.getElementById("ttWpm").textContent=Math.round(ttOk/Math.max(0.05,(ttDur-ttLeft)/60));if(ttLeft<=0)endTT();},1000);}document.getElementById("ttPrev").textContent=e.target.value?getCands(e.target.value.trim())[0]:"প্রিভিউ";});
   document.getElementById("ttIn").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();const v=e.target.value.trim();if(!v||ttI>=ttWs.length)return;if(getCands(v).some(c=>c===ttWs[ttI].replace(/[।,]/g,"")))ttOk++;else ttEr++;document.getElementById("ttOk").textContent=ttOk;document.getElementById("ttErr").textContent=ttEr;document.getElementById("ttAcc").textContent=Math.round((ttOk/(ttOk+ttEr))*100);ttI++;e.target.value="";document.getElementById("ttTarget").innerHTML=ttWs.map((w,x)=>`<span class="tw ${x<ttI?'done':(x===ttI?'cur':'')}">${w}</span>`).join("");if(ttI>=ttWs.length)endTT();}});
   function endTT(){clearInterval(ttInt);ttOn=false;document.getElementById("ttIn").disabled=true;const wpm=Math.round(ttOk/Math.max(0.05,(ttDur-ttLeft)/60)),acc=ttOk+ttEr?Math.round((ttOk/(ttOk+ttEr))*100):100;st.hist.unshift({wpm,acc,sec:ttDur});st.hist=st.hist.slice(0,10);addXP(ttOk*2,wpm);rTTH();document.getElementById("ttRes").textContent=`🏁 স্পিড: ${wpm} WPM (${acc}%)`;}
@@ -460,6 +405,35 @@
   function pkEd(i,tr=" "){const p=ed.selectionStart,m=ed.value.slice(0,p).match(/([a-zA-Z0-9]+)$/);if(!m)return;const c=eSug[i],s=p-m[1].length;ed.value=ed.value.slice(0,s)+c+tr+ed.value.slice(p);ed.focus();ed.setSelectionRange(s+c.length+tr.length,s+c.length+tr.length);}
   function polishEd(){let t=decStr(ed.value.trim()).replace(/জানিনা/g,"জানি না").replace(/কিভাবে/g,"কীভাবে");if(t&&!/[।?!]$/.test(t))t+="।";ed.value=t;}
   function expDoc(){const h=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style="font-family:'Hind Siliguri',sans-serif;font-size:14pt;">${ed.value.replace(/\n/g,"<br>")}</body></html>`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(['\ufeff',h],{type:"application/msword"}));a.download="bangla.doc";a.click();}
+
+  // Kagoj.ai API স্ক্যান ও কল (অফলাইন AI ফলব্যাকসহ)
+  async function scanKagojApi(){
+    const stEl=document.getElementById("kagojStatus"), sel=document.getElementById("kagojSelect");
+    stEl.textContent="⏳ Kagoj.ai API স্ক্যান করা হচ্ছে...";
+    try{
+      const res=await fetch("https://kagoj.ai/api/?format=json");
+      const data=await res.json();
+      const opts=Object.entries(data).map(([k,v])=>`<option value="${v}">${k} — ${v}</option>`).join("");
+      if(opts){sel.innerHTML=opts; document.getElementById("kagojEp").value=Object.values(data)[0]; stEl.textContent="✅ Kagoj.ai এন্ডপয়েন্ট পাওয়া গেছে!";}
+      else stEl.textContent="ℹ️ Kagoj.ai থেকে রেসপন্স এসেছে, লিস্ট খালি।";
+    }catch(e){
+      stEl.textContent="⚠️ ব্রাউজার CORS ব্লক করেছে (অফলাইন বাংলা AI চালু আছে)। kagoj.ai/api/?format=api থেকে এন্ডপয়েন্ট কপি করে দিন।";
+    }
+  }
+  async function callKagojApi(){
+    const ep=document.getElementById("kagojEp").value.trim(), fld=document.getElementById("kagojField").value.trim()||"text", stEl=document.getElementById("kagojStatus");
+    const txt=decStr(ed.value.trim()); if(!txt){stEl.textContent="আগে কিছু লিখুন!";return;}
+    stEl.textContent="⏳ Kagoj.ai-তে পাঠানো হচ্ছে...";
+    try{
+      const res=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({[fld]:txt})});
+      const data=await res.json();
+      const out=data.result||data.output||data.corrected_text||data.text||JSON.stringify(data);
+      ed.value=out; stEl.textContent="✅ Kagoj.ai থেকে উত্তর পাওয়া গেছে!";
+    }catch(e){
+      polishEd();
+      stEl.textContent="⚠️ Kagoj.ai সরাসরি CORS/অথেনটিকেশন ব্লক করেছে — অফলাইন ফ্রি AI দিয়ে লেখা ঠিক করা হয়েছে!";
+    }
+  }
 
   function renderDict(){const q=document.getElementById("dSearch").value.trim().toLowerCase(),es=Object.entries(ROOTS).filter(([e,b])=>!q||e.includes(q)||b.includes(q));document.getElementById("dCap").textContent=`সক্রিয় সক্ষমতা: ${toBn(Object.keys(ROOTS).length*9+Object.keys(V_ST).length*V_EN.length)}+ শব্দ`;document.getElementById("dGrid").innerHTML=es.slice(0,180).map(([e,b])=>`<div class="ditem"><span>${b}</span><code style="color:var(--amb);">${e}</code></div>`).join("");}
   let cy=new Date().getFullYear(),cm=new Date().getMonth();
