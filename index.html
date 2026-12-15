@@ -3,296 +3,426 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BanglaAI Ultra — সুপার ফাস্ট বাংলা AI কিবোর্ড ও লার্নিং সিস্টেম</title>
+  <title>BanglaAI Studio Pro — স্মার্ট বাংলা টাইপিং, পঞ্জিকা ও AI ওয়ার্কস্পেস</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg:#070b14; --nav:#0f172a; --panel:#111827; --card:#1e293b;
-      --border:#2c3a52; --text:#f8fafc; --muted:#94a3b8;
-      --accent:#10b981; --ai:#6366f1; --danger:#ef4444;
+      --bg: #070b14;
+      --surface: #0e1525;
+      --card: #151e32;
+      --card2: #1c2740;
+      --border: #26344f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --amber: #f59e0b;
+      --danger: #ef4444;
     }
-    *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
-    .nav{
-      background:var(--nav);border-bottom:1px solid var(--border);padding:10px 20px;
-      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px
+    * { box-sizing: border-box; font-family: 'Hind Siliguri', 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Top Executive Bar */
+    .topbar {
+      background: rgba(14, 21, 37, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 12px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 100;
     }
-    .brand{display:flex;align-items:center;gap:10px}
-    .logo{
-      width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
-      background:linear-gradient(135deg,var(--accent),var(--ai));font-weight:800;font-size:19px
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #4f46e5);
+      display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #fff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
     }
-    .brand h1{margin:0;font-size:17px}
-    .brand p{margin:0;font-size:11px;color:var(--muted)}
-    .pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .badge{
-      background:var(--card);border:1px solid var(--border);padding:4px 10px;
-      border-radius:999px;font-size:12px;font-weight:600
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.2px; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .top-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .meta-chip {
+      background: var(--card); border: 1px solid var(--border); padding: 5px 12px;
+      border-radius: 999px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
     }
-    .badge b{color:var(--accent)}
-    .tabs{
-      display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
-      padding:10px;background:#0b1120;border-bottom:1px solid var(--border)
+    .meta-chip.date { background: var(--indigo-soft); border-color: rgba(99,102,241,0.45); color: #e0e7ff; }
+    .meta-chip b { color: var(--accent); }
+
+    /* Navigation */
+    .nav-wrap {
+      background: #0b101d; border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
     }
-    .tab{
-      background:var(--card);border:1px solid var(--border);color:#cbd5e1;
-      padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600
+    .nav-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 16px; border-radius: 9px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+      transition: 0.18s;
     }
-    .tab.active{background:var(--accent);border-color:var(--accent);color:#042f2e}
-    .wrap{max-width:1140px;margin:16px auto;padding:0 14px 28px}
-    .page{display:none}.page.active{display:block}
-    .grid2{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
-    @media(max-width:920px){.grid2{grid-template-columns:1fr}}
-    .box{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px}
-    .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-    button.btn{
-      background:var(--card);border:1px solid var(--border);color:#fff;
-      padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600
+    .nav-btn:hover { background: var(--card); color: #fff; }
+    .nav-btn.active {
+      background: var(--accent-soft); border-color: rgba(16,185,129,0.5); color: #6ee7b7;
     }
-    button.btn:hover{background:#334155}
-    button.pri{background:var(--accent);border-color:var(--accent);color:#042f2e}
-    button.ai{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#6366f1}
-    button.off{background:var(--danger);border-color:var(--danger)}
-    .sugg{
-      min-height:42px;background:#060911;border:1px solid var(--border);border-radius:9px;
-      padding:6px 10px;margin:10px 0;display:flex;gap:7px;flex-wrap:wrap;align-items:center
+
+    .container { max-width: 1220px; margin: 20px auto; padding: 0 18px 40px; }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-writer { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .grid-writer { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     }
-    .chip{
-      background:var(--card);border:1px solid var(--border);color:#e2e8f0;
-      padding:3px 10px;border-radius:999px;font-size:13.5px;cursor:pointer
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { justify-content: space-between; }
+
+    button.btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
     }
-    .chip.on{background:var(--accent);color:#042f2e;border-color:var(--accent);font-weight:700}
-    .chip.nxt{border-color:#6366f1;background:rgba(99,102,241,0.16)}
-    textarea,input[type=text],input[type=date],select{
-      width:100%;background:#060911;border:1px solid var(--border);color:#fff;
-      border-radius:10px;padding:12px;font-size:16px;outline:none
+    button.btn:hover { background: var(--card2); border-color: #3b4f75; }
+    button.btn-pri { background: var(--accent); border-color: var(--accent); color: #042f2e; }
+    button.btn-pri:hover { filter: brightness(1.08); }
+    button.btn-ai { background: linear-gradient(135deg, #4f46e5, #7c3aed); border-color: #6366f1; color: #fff; }
+    button.btn-off { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+    /* Suggestion Bar */
+    .sugg-strip {
+      min-height: 46px; background: #070b14; border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; margin: 12px 0;
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     }
-    textarea:focus,input:focus{border-color:var(--accent)}
-    textarea.main-ed{height:260px;line-height:1.65;resize:vertical}
-    .ai-bar{
-      margin-top:10px;padding:9px 11px;border-radius:9px;
-      background:rgba(99,102,241,0.09);border:1px solid rgba(99,102,241,0.3);
-      display:flex;gap:7px;flex-wrap:wrap;align-items:center
+    .pill {
+      background: var(--card); border: 1px solid var(--border); color: #e2e8f0;
+      padding: 4px 12px; border-radius: 999px; font-size: 14.5px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.12s;
     }
-    .chat-log{
-      height:260px;overflow-y:auto;background:#060911;border:1px solid var(--border);
-      border-radius:10px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px
+    .pill small { font-size: 10.5px; opacity: 0.6; font-family: monospace; }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #042f2e; font-weight: 700; }
+    .pill.next { background: var(--indigo-soft); border-color: rgba(99,102,241,0.5); }
+
+    textarea, input[type=text], input[type=date], select {
+      width: 100%; background: #070b14; border: 1px solid var(--border); color: #fff;
+      border-radius: 10px; padding: 12px 14px; font-size: 16.5px; outline: none;
     }
-    .msg{padding:9px 12px;border-radius:9px;font-size:14px;line-height:1.55;max-width:88%;white-space:pre-wrap}
-    .msg.u{align-self:flex-end;background:#1e293b;border:1px solid var(--border)}
-    .msg.b{align-self:flex-start;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35)}
-    .target-box{
-      background:#060911;border:1px solid var(--border);border-radius:10px;
-      padding:14px;font-size:20px;line-height:1.8;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    textarea.studio-editor { height: 290px; line-height: 1.75; resize: vertical; }
+
+    .ai-dock {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: linear-gradient(90deg, rgba(79,70,229,0.12), rgba(16,185,129,0.08));
+      border: 1px solid rgba(99,102,241,0.35); display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     }
-    .tw{padding:2px 7px;border-radius:5px;color:#64748b}
-    .tw.done{color:var(--accent);background:rgba(16,185,129,0.1)}
-    .tw.cur{color:#fff;background:rgba(99,102,241,0.3);border-bottom:2px solid var(--ai);font-weight:700}
-    .learned-box{max-height:180px;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:5px}
-    .l-item{
-      background:#060911;border:1px solid #253248;border-radius:7px;padding:5px 9px;
-      font-size:12px;display:flex;justify-content:space-between;align-items:center
+    .template-chips { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .t-chip {
+      font-size: 12px; padding: 4px 10px; border-radius: 7px;
+      background: var(--card); border: 1px solid var(--border); color: #cbd5e1; cursor: pointer;
     }
-    .muted{font-size:12px;color:var(--muted)}
-    .kbd{background:#334155;padding:1px 5px;border-radius:4px;font-size:11px;font-family:monospace}
+    .t-chip:hover { border-color: var(--accent); color: #fff; }
+
+    /* Lessons & Academy */
+    .lessons-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .ls-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px; cursor: pointer; transition: 0.15s; position: relative;
+    }
+    .ls-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .ls-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .ls-card.done::after { content: "✅"; position: absolute; top: 10px; right: 10px; font-size: 13px; }
+    .ls-num { font-size: 11px; color: #a5b4fc; font-weight: 700; }
+    .ls-title { font-size: 14px; font-weight: 700; margin: 2px 0; }
+    .ls-desc { font-size: 11.5px; color: var(--muted); }
+
+    .target-box {
+      background: #070b14; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; font-size: 22px; line-height: 1.85; display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0;
+    }
+    .tw { padding: 2px 8px; border-radius: 6px; color: #64748b; }
+    .tw.done { color: var(--accent); background: var(--accent-soft); }
+    .tw.cur { color: #fff; background: rgba(99,102,241,0.32); border-bottom: 3px solid var(--indigo); font-weight: 700; }
+
+    /* Visual Keyboard with Finger Color Zones */
+    .kb { background: #070b14; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 12px; }
+    .kb-row { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+    .key {
+      min-width: 48px; height: 46px; background: var(--card); border: 1px solid #2e3d5c;
+      border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-bottom: 3px solid #475569; transition: 0.1s;
+    }
+    .key .en { font-size: 12px; font-weight: 700; }
+    .key .bn { font-size: 10.5px; color: var(--muted); }
+    .key.f-pinky { border-bottom-color: #ec4899; }
+    .key.f-ring { border-bottom-color: #f59e0b; }
+    .key.f-mid { border-bottom-color: #10b981; }
+    .key.f-idx { border-bottom-color: #3b82f6; }
+    .key.next {
+      background: var(--accent); border-color: #6ee7b7; transform: translateY(-2px);
+      box-shadow: 0 0 14px rgba(16,185,129,0.55);
+    }
+    .key.next .en, .key.next .bn { color: #042f2e; font-weight: 800; }
+    .key.space { min-width: 240px; border-bottom-color: #8b5cf6; }
+
+    /* Calendar Grid */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 14px; }
+    .cal-head { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 6px 0; }
+    .cal-cell {
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 8px; min-height: 76px; cursor: pointer; transition: 0.15s;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cal-cell:hover { border-color: var(--indigo); background: var(--card); }
+    .cal-cell.today { border: 2px solid var(--accent); background: var(--accent-soft); }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-en { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; }
+    .cal-bn { font-size: 15px; font-weight: 700; color: #e2e8f0; margin-top: 4px; }
+    .cal-sub { font-size: 10.5px; color: #a5b4fc; }
+
+    .learned-list { max-height: 185px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .l-row {
+      background: #070b14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .muted { font-size: 12.5px; color: var(--muted); }
+    .kbd { background: var(--card2); padding: 1px 6px; border-radius: 4px; font-family: monospace; font-size: 11px; }
   </style>
-<style>
-/* Styles for the starter page. They only apply to its own classes. */
-.hello-page {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #f5f2ed;
-  color: #1b1817;
-}
-
-.hello-card {
-  max-width: 28rem;
-  margin: 1.5rem;
-  padding: 2rem;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-}
-
-.hello-card h1 {
-  margin-top: 0;
-  color: #c2560c;
-}
-
-.hello-card button {
-  padding: 0.6rem 1.2rem;
-  border: 0;
-  border-radius: 8px;
-  background: #fe9615;
-  color: #1b1817;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-</style>
 </head>
 <body>
 
-<header class="nav">
+<header class="topbar">
   <div class="brand">
-    <div class="logo">AI</div>
+    <div class="brand-icon">অ</div>
     <div>
-      <h1>BanglaAI Ultra</h1>
-      <p>সুপার ফাস্ট • জিরো লোড • ১৫,০০০+ বাংলা শব্দ • নিজস্ব AI সহকারী</p>
+      <h1>BanglaAI Studio Pro</h1>
+      <p>হিউম্যান-ফিল AI রাইটার • কম্বিনেটরিয়াল লক্ষাধিক+ শব্দ ইঞ্জিন • বাংলা পঞ্জিকা</p>
     </div>
   </div>
-  <div class="pills">
-    <span class="badge">📅 <span id="topBanglaDate"></span></span>
-    <span class="badge">⚡ ১৫,০০০+ শব্দ সক্রিয়</span>
-    <span class="badge">🏆 সেরা: <b id="topWpm">0</b> WPM</span>
+  <div class="top-meta">
+    <span class="meta-chip date">📅 <span id="topBnDate"></span></span>
+    <span class="meta-chip">🎖️ র‍্যাংক: <b id="topRank">শিক্ষানবিশ</b></span>
+    <span class="meta-chip">⭐ XP: <b id="topXp">0</b></span>
+    <span class="meta-chip">⚡ সেরা: <b id="topWpm">0</b> WPM</span>
   </div>
 </header>
 
-<nav class="tabs">
-  <button class="tab active" onclick="openTab('type',this)">⚡ স্মার্ট AI কিবোর্ড</button>
-  <button class="tab" onclick="openTab('ai',this)">🤖 AI সহকারী ও ড্রাফট মেকার</button>
-  <button class="tab" onclick="openTab('practice',this)">⌨️ টাইপিং প্র্যাকটিস ও স্পিড</button>
-  <button class="tab" onclick="openTab('date',this)">📅 বাংলা তারিখ ক্যালেন্ডার</button>
+<nav class="nav-wrap">
+  <button class="nav-btn active" onclick="goView('writer', this)">✍️ স্মার্ট AI রাইটার</button>
+  <button class="nav-btn" onclick="goView('academy', this)">📚 টাইপিং একাডেমি (১৬ লেসন)</button>
+  <button class="nav-btn" onclick="goView('speed', this)">⏱️ প্রো স্পিড টেস্ট</button>
+  <button class="nav-btn" onclick="goView('calendar', this)">📅 বাংলা পঞ্জিকা ও ক্যালেন্ডার</button>
+  <button class="nav-btn" onclick="goView('brain', this)">🧠 AI ইঞ্জিন ও লার্নিং ল্যাব</button>
 </nav>
 
-<main class="wrap">
-  <!-- TAB 1: SUPER FAST SMART KEYBOARD -->
-  <section id="p-type" class="page active">
-    <div class="grid2">
-      <div class="box">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+<main class="container">
+  <!-- 1. SMART WRITER -->
+  <section id="v-writer" class="view active">
+    <div class="grid-writer">
+      <div class="card">
+        <div class="row between">
           <div class="row">
-            <button id="modeBtn" class="btn pri" onclick="toggleMode()">বাংলা: ON (F2)</button>
-            <button class="btn" onclick="undoWord()">↩️ Undo</button>
-            <button class="btn" onclick="demoTest()">🧪 টেস্ট (আপনার মেসেজ)</button>
+            <button id="modeBtn" class="btn btn-pri" onclick="toggleMode()">বাংলা: ON (F2)</button>
+            <button class="btn" onclick="undoLast()">↩️ Undo</button>
+            <button class="btn" onclick="runDemoMsg()">🧪 টেস্ট (ভুল বাংলিশ)</button>
           </div>
           <div class="row">
-            <button class="btn" onclick="copyEd()">📋 কপি</button>
-            <button class="btn" onclick="clearEd()">🗑️ মুছুন</button>
+            <button class="btn" onclick="copyEditor()">📋 কপি</button>
+            <button class="btn" onclick="exportDoc()">📄 Word (.doc)</button>
+            <button class="btn" onclick="exportTxt()">💾 .TXT</button>
+            <button class="btn" onclick="clearEditor()">🗑️ মুছুন</button>
           </div>
         </div>
 
-        <div class="sugg" id="suggBar"><span class="muted">টাইপ শুরু করুন... (Space = গ্রহণ, Alt+1..4 = বাছাই)</span></div>
-        <textarea id="ed" class="main-ed" placeholder="যেকোনো বাংলিশ লিখুন... যেমন: ami bangla likhchi, desher kaj korbo, shuper fist..."></textarea>
-
-        <div class="ai-bar">
-          <span style="font-size:12px;font-weight:700;color:#c7d2fe">✨ ফ্রি AI:</span>
-          <button class="btn ai" onclick="runAI('decode')">স্মার্ট ডিকোড</button>
-          <button class="btn ai" onclick="runAI('formal')">💼 অফিসিয়াল টোন</button>
-          <button class="btn ai" onclick="runAI('grammar')">✅ বানান ও দাঁড়ি-কমা</button>
-          <button class="btn" onclick="insertDateEd()">📅 বাংলা তারিখ</button>
-          <span id="edStatus" class="muted" style="color:var(--accent);font-weight:600"></span>
+        <div class="sugg-strip" id="suggStrip">
+          <span class="muted">বাংলিশে লিখুন — হিউম্যান-মেড স্মার্ট সাজেশন এখানে দেখাবে...</span>
         </div>
-        <div class="row" style="justify-content:space-between;margin-top:8px">
-          <span class="muted">শর্টকাট: <span class="kbd">Space</span> কনভার্ট | <span class="kbd">Alt+1..4</span> বাছাই | <span class="kbd">F2</span> সুইচ</span>
+
+        <textarea id="ed" class="studio-editor" placeholder="এখানে বাংলা বা বাংলিশে লেখা শুরু করুন... (Space = প্রথম সাজেশন, Alt+1..4 = পছন্দমতো বাছাই)"></textarea>
+
+        <div class="template-chips">
+          <span class="muted">⚡ রেডি টেমপ্লেট:</span>
+          <span class="t-chip" onclick="loadTemplate('leave')">🏥 ছুটির আবেদন</span>
+          <span class="t-chip" onclick="loadTemplate('email')">💼 অফিস ইমেইল</span>
+          <span class="t-chip" onclick="loadTemplate('notice')">📢 সাধারণ নোটিশ</span>
+          <span class="t-chip" onclick="insertTodayDate()">📅 আজকের বাংলা তারিখ</span>
+        </div>
+
+        <div class="ai-dock">
+          <span style="font-size:12.5px; font-weight:700; color:#c7d2fe;">✨ ফ্রি AI অ্যাসিস্ট্যান্ট:</span>
+          <button class="btn btn-ai" onclick="aiPolish('decode')">স্মার্ট ডিকোড</button>
+          <button class="btn btn-ai" onclick="aiPolish('formal')">💼 অফিশিয়াল টোন</button>
+          <button class="btn btn-ai" onclick="aiPolish('human')">🌿 ন্যাচারাল হিউম্যান শুদ্ধি</button>
+          <span id="edStatus" class="muted" style="color:var(--accent); font-weight:700;"></span>
+        </div>
+
+        <div class="row between" style="margin-top:10px;">
+          <span class="muted">শর্টকাট: <span class="kbd">Space</span> গ্রহণ | <span class="kbd">Alt+1..4</span> বাছাই | <span class="kbd">F2</span> বাংলা/ইংরেজি</span>
           <span id="edStats" class="muted">শব্দ: ০ | অক্ষর: ০</span>
         </div>
       </div>
 
-      <!-- Self Learning Panel -->
-      <div class="box">
-        <h3 style="margin:0 0 6px;font-size:15px">🧠 নিজস্ব AI ব্রেইন (Self-Learning)</h3>
-        <p class="muted" style="margin:0 0 10px">আপনার লেখা থেকেই AI শেখে। চাইলে নিচে নতুন শর্টকাট বা পুরো প্যারাগ্রাফ দিয়ে ট্রেন করাতে পারেন:</p>
-        <div class="row" style="margin-bottom:6px">
-          <input type="text" id="tEn" placeholder="শর্টকাট (যেমন: ds)" style="flex:1;padding:7px;font-size:13px" />
-          <input type="text" id="tBn" placeholder="বাংলা (ধন্যবাদ স্যার)" style="flex:1;padding:7px;font-size:13px" />
+      <!-- Quick Learning Sidebar -->
+      <div class="card">
+        <h3 style="margin:0 0 6px; font-size:16px;">🧠 সেল্ফ-লার্নিং মেমোরি</h3>
+        <p class="muted" style="margin:0 0 10px;">আপনি যা বাছাই করেন, AI তা শিখে রাখে। চাইলে নিজের শর্টকাটও শেখান:</p>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="teachEn" placeholder="শর্টকাট (যেমন: ds)" style="flex:1; padding:8px; font-size:13.5px;" />
+          <input type="text" id="teachBn" placeholder="বাংলা (ধন্যবাদ স্যার)" style="flex:1; padding:8px; font-size:13.5px;" />
         </div>
-        <button class="btn pri" style="width:100%" onclick="teachWord()">➕ শব্দ শেখান</button>
+        <button class="btn btn-pri" style="width:100%; justify-content:center;" onclick="teachCustom()">➕ শব্দ শেখান</button>
 
-        <textarea id="bulkTxt" placeholder="যেকোনো বাংলা লেখা পেস্ট করে AI-কে পরের শব্দ শেখান..." style="height:66px;font-size:12.5px;margin-top:10px;padding:8px"></textarea>
-        <button class="btn" style="width:100%;margin-top:6px" onclick="trainBulk()">⚡ টেক্সট থেকে অটো-ট্রেন</button>
-        <div id="brainInfo" class="muted" style="margin-top:6px;color:var(--accent)"></div>
-        <div class="learned-box" id="learnedList"></div>
+        <textarea id="bulkTrain" placeholder="যেকোনো বাংলা অনুচ্ছেদ পেস্ট করলে AI আপনার লেখার ধরন শিখে নেবে..." style="height:74px; font-size:13px; margin-top:10px; padding:9px;"></textarea>
+        <button class="btn" style="width:100%; justify-content:center; margin-top:6px;" onclick="trainParagraph()">⚡ লেখা থেকে অটো-ট্রেন</button>
+        <div id="learnStatus" class="muted" style="margin-top:8px; color:var(--accent);"></div>
+        <div class="learned-list" id="learnedList"></div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: BANGLA AI ASSISTANT -->
-  <section id="p-ai" class="page">
-    <div class="box">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+  <!-- 2. ACADEMY (16 LESSONS) -->
+  <section id="v-academy" class="view">
+    <div class="lessons-grid" id="lessonsGrid"></div>
+    <div class="card">
+      <div class="row between">
         <div>
-          <h2 style="margin:0;font-size:17px">🤖 বাংলা স্মার্ট AI সহকারী (অফলাইন ও ফাস্ট)</h2>
-          <span class="muted">যেকোনো বাংলিশ বা বাংলায় লিখুন—ছুটির আবেদন, অফিস ইমেইল, বাংলা তারিখ বা প্রশ্নের উত্তর পান:</span>
+          <h2 id="lsHeading" style="margin:0; font-size:18px;">লেসন ১</h2>
+          <span class="muted">শব্দটি বাংলিশে লিখে <b>Space</b> চাপুন — যেকোনো শুদ্ধ বাংলিশ বানানই গ্রহণ হবে</span>
+        </div>
+        <div class="row" style="gap:14px;">
+          <span>⚡ <b id="lsWpm" style="color:var(--accent)">0</b> WPM</span>
+          <span>🎯 <b id="lsAcc" style="color:var(--accent)">100</b>%</span>
+          <span>✅ <b id="lsProg" style="color:var(--accent)">0/0</b></span>
+        </div>
+      </div>
+
+      <div class="target-box" id="lsTarget"></div>
+
+      <div class="row" style="gap:10px;">
+        <input type="text" id="lsInput" placeholder="এখানে বাংলিশ লিখুন ও Space চাপুন..." style="flex:1;" autocomplete="off" />
+        <span class="meta-chip" id="lsPreview" style="padding:11px 16px; font-size:17px; color:#a7f3d0;">প্রিভিউ</span>
+      </div>
+
+      <div class="row between" style="margin-top:10px;">
+        <div>
+          <span class="muted">হিন্ট: </span><code id="lsHint" style="background:var(--card2); padding:3px 9px; border-radius:6px; color:#fde68a;">ami</code>
+          <span id="lsErr" style="margin-left:10px; color:#fca5a5; font-size:13px;"></span>
         </div>
         <div class="row">
-          <button class="btn" onclick="askPreset('2 diner chuti chai jor hoyeche')">ছুটির আবেদন</button>
-          <button class="btn" onclick="askPreset('office meeting email')">অফিস ইমেইল</button>
-          <button class="btn" onclick="askPreset('ajke bangla tarikh koto?')">বাংলা তারিখ</button>
-          <button class="btn" onclick="askPreset('bangla 12 masher nam')">১২ মাসের নাম</button>
+          <button class="btn" id="hintBtn" onclick="toggleLsHint()">👁️ হিন্ট: ON</button>
+          <button class="btn" onclick="skipLsWord()">⏭️ স্কিপ</button>
+          <button class="btn" onclick="startLesson(curLs)">🔄 রিস্টার্ট</button>
         </div>
       </div>
-      <div class="chat-log" id="chatLog">
-        <div class="msg b">হ্যালো! আমি আপনার ফ্রি ও সুপার-ফাস্ট **বাংলা AI সহকারী**।
-আপনি আমাকে বাংলিশ বা বাংলায় লিখতে পারেন:
-• যেমন: "2 diner chuti chai" (ছুটির আবেদন লিখে দেব)
-• "office meeting email" (অফিস ইমেইল বানিয়ে দেব)
-• "ajke bangla tarikh koto?" বা যেকোনো ভুল বাংলিশ ডিকোড করতে বলুন!</div>
-      </div>
-      <div class="row">
-        <input type="text" id="aiIn" placeholder="বাংলিশ বা বাংলায় লিখুন ও Enter চাপুন..." style="flex:1" onkeydown="if(event.key==='Enter')sendAI()" />
-        <button class="btn ai" onclick="sendAI()">পাঠান ➤</button>
+
+      <div class="kb" id="kbView"></div>
+      <div class="muted" style="margin-top:8px; text-align:center;">
+        আঙুলের রঙ গাইড: <span style="color:#ec4899">■ কনিষ্ঠা</span> • <span style="color:#f59e0b">■ অনামিকা</span> • <span style="color:#10b981">■ মধ্যমা</span> • <span style="color:#3b82f6">■ তর্জনী</span> • <span style="color:#8b5cf6">■ বৃদ্ধাঙ্গুলি (Space)</span>
       </div>
     </div>
   </section>
 
-  <!-- TAB 3: TYPING PRACTICE & SPEED TEST -->
-  <section id="p-practice" class="page">
-    <div class="box">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+  <!-- 3. SPEED TEST -->
+  <section id="v-speed" class="view">
+    <div class="card">
+      <div class="row between">
         <div>
-          <h2 style="margin:0;font-size:17px">⌨️ সুপার-ফাস্ট টাইপিং ও স্পিড টেস্ট</h2>
-          <span class="muted">শব্দ লিখে Space চাপুন — সঠিক হলেই পরের শব্দে চলে যাবে!</span>
+          <h2 style="margin:0; font-size:18px;">⏱️ প্রো বাংলা স্পিড টেস্ট</h2>
+          <span class="muted">সাহিত্য, প্রযুক্তি ও দৈনন্দিন বাংলা অনুচ্ছেদে আপনার গতি পরীক্ষা করুন</span>
         </div>
         <div class="row">
-          <select id="pSet" onchange="initPractice()" style="width:auto;padding:6px 10px;font-size:13px">
-            <option value="easy">লেসন ১: সহজ বাংলা</option>
-            <option value="verbs">লেসন ২: ক্রিয়াপদ ও কাজ</option>
-            <option value="conj">লেসন ৩: কঠিন যুক্তবর্ণ</option>
-            <option value="para">স্পিড টেস্ট: অনুচ্ছেদ</option>
+          <select id="spMode" onchange="initSpeed(spDur)" style="width:auto; padding:7px 11px; font-size:13px;">
+            <option value="para">📄 পূর্ণাঙ্গ অনুচ্ছেদ</option>
+            <option value="words">🔤 এলোমেলো শব্দ</option>
           </select>
-          <span class="badge">⏱️ <b id="pTime">0</b>s</span>
-          <span class="badge">⚡ <b id="pWpm">0</b> WPM</span>
-          <button class="btn" onclick="initPractice()">🔄 রিস্টার্ট</button>
+          <span class="meta-chip">⏳ <b id="spTimer">60</b>s</span>
+          <span class="meta-chip">⚡ <b id="spWpm">0</b> WPM</span>
+          <span class="meta-chip">✅ <b id="spOk">0</b></span>
+          <button class="btn" onclick="initSpeed(30)">30s</button>
+          <button class="btn btn-pri" onclick="initSpeed(60)">60s</button>
+          <button class="btn" onclick="initSpeed(spDur)">🔄 নতুন</button>
         </div>
       </div>
-      <div class="target-box" id="pTarget"></div>
-      <div class="row">
-        <input type="text" id="pIn" placeholder="বাংলিশে লিখে Space চাপুন..." style="flex:1" autocomplete="off" />
-        <span class="badge" id="pPrev" style="padding:10px 16px;font-size:16px">প্রিভিউ</span>
+
+      <div class="target-box" id="spTarget"></div>
+      <div class="row" style="gap:10px;">
+        <input type="text" id="spInput" placeholder="টাইপ শুরু করলেই টাইমার চলবে..." style="flex:1;" autocomplete="off" />
+        <span class="meta-chip" id="spPrev" style="padding:11px 16px; font-size:17px;">প্রিভিউ</span>
       </div>
-      <div id="pMsg" style="margin-top:8px;font-size:13.5px;color:var(--accent);font-weight:600"></div>
+      <div id="spResult" style="margin-top:12px; font-size:15px; font-weight:700; color:var(--accent);"></div>
     </div>
   </section>
 
-  <!-- TAB 4: BANGLA DATE CALENDAR -->
-  <section id="p-date" class="page">
-    <div class="box" style="max-width:640px;margin:0 auto">
-      <h2 style="margin:0 0 8px;font-size:18px">📅 বাংলা তারিখ ক্যালেন্ডার (বাংলা একাডেমি পঞ্জিকা)</h2>
-      <p class="muted" style="margin:0 0 12px">যেকোনো ইংরেজি তারিখ নির্বাচন করে বাংলা তারিখ, বঙ্গাব্দ, বার ও ঋতু দেখুন:</p>
-      <div class="row">
-        <input type="date" id="dPick" onchange="showPickedDate()" style="width:auto" />
-        <button class="btn pri" onclick="setToday()">আজকের তারিখ</button>
+  <!-- 4. FULL BANGLA CALENDAR & DATE STUDIO -->
+  <section id="v-calendar" class="view">
+    <div class="grid-writer">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h2 id="calTitle" style="margin:0; font-size:19px;">বাংলা ক্যালেন্ডার</h2>
+            <span id="calSub" class="muted">বাংলাদেশ সংশোধিত পঞ্জিকা</span>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="shiftMonth(-1)">◀ আগের মাস</button>
+            <button class="btn btn-pri" onclick="resetCalToday()">আজ</button>
+            <button class="btn" onclick="shiftMonth(1)">পরের মাস ▶</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
       </div>
-      <div id="dOut" style="margin-top:16px;padding:18px;border-radius:11px;background:rgba(16,185,129,0.1);border:1px solid var(--accent);text-align:center"></div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:16px;">🔍 তারিখ রূপান্তর ও বিবরণ</h3>
+        <input type="date" id="datePick" onchange="pickDateDetails()" />
+        <div id="dateDetailBox" style="margin-top:14px; padding:16px; border-radius:12px; background:var(--accent-soft); border:1px solid rgba(16,185,129,0.4);"></div>
+        <div style="margin-top:14px;">
+          <h4 style="margin:0 0 8px; font-size:14px; color:#c7d2fe;">🇧🇩 বাংলাদেশের বিশেষ বাংলা তারিখসমূহ:</h4>
+          <div class="learned-list" style="max-height:220px;">
+            <div class="l-row"><span>একুশে ফেব্রুয়ারি (মাতৃভাষা দিবস)</span><b>৮ ফাল্গুন</b></div>
+            <div class="l-row"><span>স্বাধীনতা দিবস (২৬ মার্চ)</span><b>১২ চৈত্র</b></div>
+            <div class="l-row"><span>বাংলা নববর্ষ (১৪ এপ্রিল)</span><b>১ বৈশাখ</b></div>
+            <div class="l-row"><span>বিজয় দিবস (১৬ ডিসেম্বর)</span><b>১ পৌষ</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. AI ENGINE & MORPHOLOGY LAB -->
+  <section id="v-brain" class="view">
+    <div class="card">
+      <h2 style="margin:0 0 6px; font-size:19px;">🧠 কম্বিনেটরিয়াল বাংলা ইঞ্জিন ও শব্দ ল্যাব</h2>
+      <p class="muted" style="margin:0 0 14px;">
+        যেকোনো বাংলা শব্দের (১ কোটি+ সম্ভাব্য সমন্বয়: উপসর্গ + মূল শব্দ/ক্রিয়ামূল + বিভক্তি + ফোনেটিক) রিয়েল-টাইম বিশ্লেষণ দেখুন:
+      </p>
+      <div class="row" style="gap:10px; margin-bottom:14px;">
+        <input type="text" id="labInput" placeholder="যেকোনো বাংলিশ লিখুন... যেমন: poriborton, nirbachon, korechilen, dhakay, shuper" oninput="analyzeWord()" style="flex:1;" />
+      </div>
+      <div id="labOutput" style="padding:16px; border-radius:12px; background:#070b14; border:1px solid var(--border); font-size:15px; line-height:1.8;">
+        উপরে যেকোনো একটি বাংলিশ শব্দ লিখলে ইঞ্জিন কীভাবে সেটিকে বাংলায় রূপান্তর করছে তা দেখতে পাবেন।
+      </div>
     </div>
   </section>
 </main>
 
 <script>
-  // === ১. বাংলা তারিখ ইঞ্জিন (বাংলাদেশ সংশোধিত পঞ্জিকা) ===
-  const BN_NUM = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
-  const toBn = s => String(s).replace(/[0-9]/g, d => BN_NUM[d]);
-  const BM = [
+  // === ১. বাংলা একাডেমি (২০১৯) সংশোধিত পঞ্জিকা ===
+  const BN_DIG = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+  const toBn = s => String(s).replace(/[0-9]/g, d => BN_DIG[d]);
+  const BN_MONTHS = [
     ["বৈশাখ",4,14,"গ্রীষ্ম"],["জ্যৈষ্ঠ",5,15,"গ্রীষ্ম"],["আষাঢ়",6,15,"বর্ষা"],
     ["শ্রাবণ",7,16,"বর্ষা"],["ভাদ্র",8,16,"শরৎ"],["আশ্বিন",9,16,"শরৎ"],
     ["কার্তিক",10,17,"হেমন্ত"],["অগ্রহায়ণ",11,16,"হেমন্ত"],["পৌষ",12,16,"শীত"],
     ["মাঘ",1,15,"শীত"],["ফাল্গুন",2,14,"বসন্ত"],["চৈত্র",3,15,"বসন্ত"]
   ];
-  const BDAYS = ["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+  const EN_MONTHS_BN = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  const WEEKDAYS = ["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
 
   function getBnDate(d) {
     const gy = d.getFullYear(), gm = d.getMonth() + 1, gd = d.getDate();
@@ -306,13 +436,12 @@
       if (tUTC >= u) { cur = m; sUTC = u; }
     }
     const day = Math.round((tUTC - sUTC) / 86400000) + 1;
-    const wday = BDAYS[d.getDay()];
+    const wday = WEEKDAYS[d.getDay()];
     return { day, month: cur[0], year: bYear, season: cur[3], wday, full: `${toBn(day)} ${cur[0]}, ${toBn(bYear)} বঙ্গাব্দ` };
   }
 
-  // === ২. বিশাল বাংলা ডাটাবেস + O(1) স্কেলেটন + ক্রিয়ামূল জেনারেটর ===
+  // === ২. কম্বিনেটরিয়াল বাংলা ইঞ্জিন (মূল শব্দ + উপসর্গ + ক্রিয়া + বিভক্তি + ফোনেটিক) ===
   const ROOTS = {
-    // সর্বনাম, অব্যয় ও টাইপিং/চ্যাট শব্দ
     "ami":"আমি","amra":"আমরা","amar":"আমার","amader":"আমাদের","amake":"আমাকে","amay":"আমায়",
     "tumi":"তুমি","tomra":"তোমরা","tomar":"তোমার","tomader":"তোমাদের","tomake":"তোমাকে",
     "apni":"আপনি","apnara":"আপনারা","apnar":"আপনার","apnader":"আপনাদের","apnake":"আপনাকে",
@@ -322,102 +451,97 @@
     "ei":"এই","eita":"এইটা","eta":"এটা","eitare":"এইটাকে","oi":"ওই","oita":"ওইটা","ota":"ওটা","sheta":"সেটা",
     "ekta":"একটা","keta":"একটা","ekti":"একটি","kisu":"কিছু","kiso":"কিছু","kichu":"কিছু","kono":"কোনো","keu":"কেউ",
     "shob":"সব","sob":"সব","shobai":"সবাই","sobai":"সবাই","sobcheye":"সবচেয়ে","prottek":"প্রত্যেক",
-    "ebong":"এবং","ar":"আর","ba":"বা","athoba":"অথবা","or":"অর","kintu":"কিন্তু","tobe":"তবে","jodi":"যদি","tahole":"তাহলে","tai":"তাই","karon":"কারণ",
+    "ebong":"এবং","ar":"আর","ba":"বা","athoba":"অথবা","kintu":"কিন্তু","tobe":"তবে","jodi":"যদি","tahole":"তাহলে","tai":"তাই","karon":"কারণ",
     "na":"না","nai":"নাই","nei":"নেই","noy":"নয়","ha":"হ্যাঁ","hyan":"হ্যাঁ","ji":"জি","to":"তো","jata":"যাতে","jate":"যাতে",
     "sathe":"সাথে","jste":"সাথে","theke":"থেকে","thkah":"থেকে","thnke":"থাকে","rokom":"রকম","rokon":"রকম","oii":"ওই",
-    "shuper":"সুপার","super":"সুপার","fist":"ফাস্ট","fast":"ফাস্ট","load":"লোড","adv":"অ্যাডভান্সড","advanced":"অ্যাডভান্সড",
-    "only":"অনলি","work":"ওয়ার্ক","word":"ওয়ার্ড","plz":"প্লিজ","please":"প্লিজ","sorry":"সরি","thanks":"থ্যাংকস",
-    "free":"ফ্রি","ai":"এআই","make":"মেক","decode":"ডিকোড","add":"অ্যাড","learn":"লার্ন","pc":"পিসি","avrkeyboard":"অভ্র কিবোর্ড",
+    "shuper":"সুপার","super":"সুপার","fist":"ফাস্ট","fast":"ফাস্ট","load":"লোড","adv":"অ্যাডভান্সড","only":"অনলি",
+    "plz":"প্লিজ","please":"প্লিজ","sorry":"সরি","thanks":"থ্যাংকস","free":"ফ্রি","ai":"এআই","make":"মেক",
+    "decode":"ডিকোড","add":"অ্যাড","learn":"লার্ন","pc":"পিসি","avrkeyboard":"অভ্র কিবোর্ড","total":"টোটাল","totaly":"টোটালি",
+    "human":"হিউম্যান","made":"মেড","mone":"মনে","profrestion":"প্রফেশনাল","professional":"প্রফেশনাল","version":"ভার্সন","best":"বেস্ট",
 
-    // সাধারণ ও অফিশিয়াল শব্দ
     "bangla":"বাংলা","bangladesh":"বাংলাদেশ","desh":"দেশ","dhaka":"ঢাকা","chattogram":"চট্টগ্রাম","sylhet":"সিলেট",
     "rajshahi":"রাজশাহী","khulna":"খুলনা","barishal":"বরিশাল","rangpur":"রংপুর","mymensingh":"ময়মনসিংহ",
     "gram":"গ্রাম","shohor":"শহর","rasta":"রাস্তা","nodi":"নদী","sagor":"সাগর","pahar":"পাহাড়","akash":"আকাশ",
-    "batash":"বাতাস","surjo":"সূর্য","chand":"চাঁদ","tara":"তারা","brishti":"বৃষ্টি","megh":"মেঘ","rod":"রোদ","alo":"আলো",
+    "batash":"বাতাস","surjo":"সূর্য","surya":"সূর্য","chand":"চাঁদ","tara":"তারা","brishti":"বৃষ্টি","megh":"মেঘ","rod":"রোদ","alo":"আলো",
     "gach":"গাছ","pata":"পাতা","phul":"ফুল","ful":"ফুল","fol":"ফল","pakhi":"পাখি","mach":"মাছ","mati":"মাটি",
-    "manush":"মানুষ","baba":"বাবা","ma":"মা","ammu":"আম্মু","abbu":"আব্বু","bhai":"ভাই","vai":"ভাই","bon":"বোন","bondhu":"বন্ধু",
-    "shikkhok":"শিক্ষক","chatro":"ছাত্র","daktar":"ডাক্তার","krishok":"কৃষক","bari":"বাড়ি","ghor":"ঘর","boi":"বই","khata":"খাতা","kolom":"কলম",
-    "pani":"পানি","jol":"জল","bhat":"ভাত","ruti":"রুটি","dal":"ডাল","mangsho":"মাংস","dudh":"দুধ","cha":"চা","kofi":"কফি",
-    "taka":"টাকা","poisha":"পয়সা","computer":"কম্পিউটার","laptop":"ল্যাপটপ","mobile":"মোবাইল","phone":"ফোন","internet":"ইন্টারনেট",
-    "website":"ওয়েবসাইট","site":"সাইট","software":"সফটওয়্যার","app":"অ্যাপ","keyboard":"কিবোর্ড","file":"ফাইল","data":"ডাটা",
-    "date":"তারিখ","tarikh":"তারিখ","code":"কোড","office":"অফিস","kaj":"কাজ","email":"ইমেইল","chithi":"চিঠি","abedon":"আবেদন",
-    "chuti":"ছুটি","beton":"বেতন","salary":"বেতন","sir":"স্যার","boss":"বস","madam":"ম্যাডাম","assalamu":"আসসালামু","alaikum":"আলাইকুম",
-    "dhonnobad":"ধন্যবাদ","doya":"দয়া","onugroho":"অনুগ্রহ","shomossha":"সমস্যা","somadhan":"সমাধান","jor":"জ্বর","osustho":"অসুস্থ",
+    "manush":"মানুষ","baba":"বাবা","ma":"মা","bhai":"ভাই","vai":"ভাই","bon":"বোন","bondhu":"বন্ধু",
+    "shikkhok":"শিক্ষক","chatro":"ছাত্র","daktar":"ডাক্তার","krishok":"কৃষক","bari":"বাড়ি","ghor":"ঘর","boi":"বই","kolom":"কলম",
+    "pani":"পানি","jol":"জল","bhat":"ভাত","ruti":"রুটি","cha":"চা","taka":"টাকা",
+    "computer":"কম্পিউটার","laptop":"ল্যাপটপ","mobile":"মোবাইল","internet":"ইন্টারনেট","website":"ওয়েবসাইট","software":"সফটওয়্যার",
+    "keyboard":"কিবোর্ড","data":"ডাটা","date":"তারিখ","tarikh":"তারিখ","office":"অফিস","kaj":"কাজ","email":"ইমেইল",
+    "abedon":"আবেদন","chuti":"ছুটি","sir":"স্যার","assalamu":"আসসালামু","alaikum":"আলাইকুম","dhonnobad":"ধন্যবাদ",
+    "doya":"দয়া","onugroho":"অনুগ্রহ","shomossha":"সমস্যা","somadhan":"সমাধান","dorkar":"দরকার","sorkar":"সরকার","barta":"বার্তা",
 
-    // বিশেষণ, কাল ও সংখ্যা
     "bhalo":"ভালো","valo":"ভালো","vlo":"ভালো","bholo":"ভালো","kharap":"খারাপ","sundor":"সুন্দর","shundor":"সুন্দর",
     "darun":"দারুণ","onek":"অনেক","onk":"অনেক","khub":"খুব","beshi":"বেশি","kom":"কম","boro":"বড়","choto":"ছোট",
     "notun":"নতুন","purono":"পুরনো","shohoj":"সহজ","kothin":"কঠিন","druto":"দ্রুত","thik":"ঠিক","vul":"ভুল",
     "prothom":"প্রথম","swadhin":"স্বাধীন","kshomota":"ক্ষমতা","biggan":"বিজ্ঞান","shobdo":"শব্দ","shikkha":"শিক্ষা","jibon":"জীবন","bhasha":"ভাষা",
-    "sorkar":"সরকার","dorkar":"দরকার","proyojon":"প্রয়োজন","kormo":"কর্ম","dhormo":"ধর্ম","biswas":"বিশ্বাস","shongbad":"সংবাদ",
-    "aj":"আজ","ajke":"আজকে","kal":"কাল","kalke":"কালকে","ekhon":"এখন","ekhn":"এখন","tokhon":"তখন","jokhon":"যখন",
-    "shokal":"সকাল","dupur":"দুপুর","bikal":"বিকাল","shondha":"সন্ধ্যা","rat":"রাত","din":"দিন","mash":"মাস","bochor":"বছর","shomoy":"সময়",
+    "kormo":"কর্ম","dhormo":"ধর্ম","biswas":"বিশ্বাস","bishwo":"বিশ্ব","bortoman":"বর্তমান","poriborton":"পরিবর্তন","nirbachon":"নির্বাচন",
+    "prithibi":"পৃথিবী","prokash":"প্রকাশ","shanti":"শান্তি","mukti":"মুক্তি","shofolota":"সফলতা","oviggota":"অভিজ্ঞতা",
+    "aj":"আজ","ajke":"আজকে","kal":"কাল","ekhon":"এখন","shokal":"সকাল","bikal":"বিকাল","rat":"রাত","din":"দিন","mash":"মাস","bochor":"বছর","shomoy":"সময়",
     "ek":"এক","dui":"দুই","tin":"তিন","char":"চার","pach":"পাঁচ","choy":"ছয়","sat":"সাত","at":"আট","noy":"নয়","dosh":"দশ",
     "shonibar":"শনিবার","robibar":"রবিবার","sombar":"সোমবার","mongolbar":"মঙ্গলবার","budhbar":"বুধবার","brihospotibar":"বৃহস্পতিবার","shukrobar":"শুক্রবার",
     "boishakh":"বৈশাখ","joishtho":"জ্যৈষ্ঠ","asharh":"আষাঢ়","srabon":"শ্রাবণ","bhadro":"ভাদ্র","ashwin":"আশ্বিন",
     "kartik":"কার্তিক","ogrohayon":"অগ্রহায়ণ","poush":"পৌষ","magh":"মাঘ","falgun":"ফাল্গুন","choitro":"চৈত্র",
 
-    // অনিয়মিত ক্রিয়া
     "hoi":"হয়","hoy":"হয়","hobe":"হবে","hoye":"হয়ে","hoyeche":"হয়েছে","hocche":"হচ্ছে","holo":"হলো",
-    "achi":"আছি","asi":"আছি","aso":"আছো","ache":"আছে","ase":"আছে","achen":"আছেন","chilo":"ছিল","chilam":"ছিলাম",
-    "jai":"যাই","jao":"যাও","jay":"যায়","jabo":"যাব","jacchi":"যাচ্ছি","gelo":"গেল","giyechi":"গিয়েছি","jawa":"যাওয়া",
-    "dei":"দেই","dao":"দাও","dey":"দেয়","debo":"দেব","dibo":"দিব","dicchi":"দিচ্ছি","diyechi":"দিয়েছি",
+    "achi":"আছি","asi":"আছি","ache":"আছে","ase":"আছে","achen":"আছেন","chilo":"ছিল","chilam":"ছিলাম",
+    "jai":"যাই","jao":"যাও","jay":"যায়","jabo":"যাব","jacchi":"যাচ্ছি","gelo":"গেল","giyechi":"গিয়েছি",
+    "dei":"দেই","dao":"দাও","dey":"দেয়","debo":"দেব","dicchi":"দিচ্ছি","diyechi":"দিয়েছি",
     "nei":"নেই","nao":"নাও","ney":"নেয়","nibo":"নিব","nicchi":"নিচ্ছি","niyechi":"নিয়েছি"
   };
 
-  // ৯০টি ক্রিয়ামূল (প্রতিটি × ২৫+ রূপ = ২,২০০+ ক্রিয়াপদ অটোমেটিক কাজ করবে!)
   const VERB_STEMS = {
     "kor":"কর","dekh":"দেখ","bol":"বল","lekh":"লেখ","likh":"লিখ","por":"পড়","jan":"জান",
     "bujh":"বুঝ","par":"পার","thak":"থাক","bhab":"ভাব","shun":"শুন","rakh":"রাখ","ash":"আস",
     "as":"আস","khel":"খেল","chol":"চল","bosh":"বস","uth":"উঠ","hash":"হাস","dak":"ডাক",
     "dhor":"ধর","ken":"কেন","bech":"বেচ","jit":"জিত","har":"হার","bhul":"ভুল","mar":"মার",
-    "kat":"কাট","an":"আন","shikh":"শিখ","lag":"লাগ","mil":"মিল","khuj":"খুঁজ","tan":"টান",
-    "ghur":"ঘুর","phir":"ফির","fir":"ফির","kha":"খা","cha":"চা","ga":"গা","dhoy":"ধো",
-    "patha":"পাঠা","bana":"বানা","ghuma":"ঘুমা","chala":"চালা","thama":"থামা","nama":"নামা",
-    "pala":"পালা","jan":"জান","shaja":"সাজা","baja":"বাজা","hata":"হাঁটা","dekha":"দেখা"
+    "mor":"মর","an":"আন","shikh":"শিখ","lag":"লাগ","mil":"মিল","khuj":"খুঁজ","tan":"টান",
+    "ghur":"ঘুর","phir":"ফির","fir":"ফির","kha":"খা","cha":"চা","ga":"গা","patha":"পাঠা",
+    "bana":"বানা","ghuma":"ঘুমা","chala":"চালা","thama":"থামা","nama":"নামা","shaja":"সাজা"
   };
   const VERB_ENDS = [
-    ["echen","েছেন"],["echi","েছি"],["echo","েছো"],["eche","েছে"],["echilo","েছিল"],["echilam","েছিলাম"],
-    ["tesi","তেছি"],["tasi","তাসি"],["chen","ছেন"],["chi","ছি"],["cho","ছো"],["che","ছে"],
-    ["ben","বেন"],["bo","ব"],["be","বে"],["lam","লাম"],["len","লেন"],["lo","ল"],["le","লে"],
-    ["lei","লেই"],["teo","তেও"],["te","তে"],["en","েন"],["un","ুন"],["si","ছি"],["i","ি"],["o","ো"],["e","ে"]
+    ["echilen","েছিলেন"],["echilam","েছিলাম"],["echilo","েছিল"],["echen","েছেন"],["echi","েছি"],["eche","েছে"],
+    ["tesi","তেছি"],["tasi","তাসি"],["chilen","ছিলেন"],["chilam","ছিলাম"],["chilo","ছিল"],
+    ["chen","ছেন"],["chi","ছি"],["cho","ছো"],["che","ছে"],["ben","বেন"],["bo","ব"],["be","বে"],
+    ["lam","লাম"],["len","লেন"],["lo","ল"],["le","লে"],["lei","লেই"],["teo","তেও"],["te","তে"],
+    ["en","েন"],["un","ুন"],["si","ছি"],["i","ি"],["o","ো"],["e","ে"]
   ];
 
-  function tryVerb(low) {
-    for (const [enEnd, bnEnd] of VERB_ENDS) {
-      if (low.length > enEnd.length + 1 && low.endsWith(enEnd)) {
-        const st = low.slice(0, -enEnd.length);
-        if (VERB_STEMS[st]) return VERB_STEMS[st] + bnEnd;
-      }
-    }
-    return null;
-  }
+  const NOUN_PREF = [["o","অ"],["shu","সু"],["su","সু"],["ku","কু"],["pro","প্র"],["bi","বি"],["oti","অতি"],["upo","উপ"]];
+  const NOUN_SUF = [
+    ["gulo", ()=>"গুলো"],["guli", ()=>"গুলি"],["khana", ()=>"খানা"],["der", ()=>"দের"],
+    ["ke", ()=>"কে"],["te", ()=>"তে"],["ti", ()=>"টি"],["ta", ()=>"টা"],
+    ["er", r => /[ািীুূৃেৈোৌয়]$/.test(r) ? "র" : "ের"],
+    ["y", ()=>"য়"],["e", r => /[ািীুূৃেৈোৌয়]$/.test(r) ? "তে" : "ে"]
+  ];
 
-  function tryNounSuffix(low) {
-    const endsKar = bn => /[ািীুূৃেৈোৌয়]$/.test(bn);
-    const sufs = [
-      ["gulo", ()=>"গুলো"],["der", ()=>"দের"],["ke", ()=>"কে"],["te", ()=>"তে"],
-      ["ti", ()=>"টি"],["ta", ()=>"টা"],["er", r=>endsKar(r)?"র":"ের"],
-      ["y", ()=>"য়"],["e", r=>endsKar(r)?"তে":"ে"]
-    ];
-    for (const [e, fn] of sufs) {
+  function analyzeMorph(low) {
+    for (const [e, bnE] of VERB_ENDS) {
       if (low.length > e.length + 1 && low.endsWith(e)) {
-        const r = low.slice(0, -e.length);
-        if (ROOTS[r]) return ROOTS[r] + fn(ROOTS[r]);
+        const st = low.slice(0, -e.length);
+        if (VERB_STEMS[st]) return { word: VERB_STEMS[st] + bnE, type: `ক্রিয়ামূল (${VERB_STEMS[st]}) + প্রত্যয় (-${bnE})` };
+      }
+    }
+    for (const [s, fn] of NOUN_SUF) {
+      if (low.length > s.length + 1 && low.endsWith(s)) {
+        const r = low.slice(0, -s.length);
+        if (ROOTS[r]) return { word: ROOTS[r] + fn(ROOTS[r]), type: `মূল শব্দ (${ROOTS[r]}) + বিভক্তি (-${fn(ROOTS[r])})` };
+      }
+    }
+    for (const [p, bnP] of NOUN_PREF) {
+      if (low.length > p.length + 2 && low.startsWith(p)) {
+        const r = low.slice(p.length);
+        if (ROOTS[r]) return { word: bnP + ROOTS[r], type: `উপসর্গ (${bnP}-) + মূল শব্দ (${ROOTS[r]})` };
       }
     }
     return null;
   }
 
-  // O(1) স্কেলেটন হ্যাশম্যাপ (শূন্য ল্যাগ ফাজি ম্যাচিং)
-  const sk = s => s.toLowerCase()
-    .replace(/bh/g,"v").replace(/ph/g,"f").replace(/sh/g,"s").replace(/kh/g,"k")
-    .replace(/gh/g,"g").replace(/th/g,"t").replace(/dh/g,"d").replace(/oo/g,"u")
-    .replace(/ee/g,"i").replace(/(.)\1+/g,"$1");
+  // O(1) হ্যাশম্যাপ
+  const sk = s => s.toLowerCase().replace(/bh/g,"v").replace(/ph/g,"f").replace(/sh/g,"s").replace(/kh/g,"k").replace(/gh/g,"g").replace(/th/g,"t").replace(/dh/g,"d").replace(/oo/g,"u").replace(/ee/g,"i").replace(/(.)\1+/g,"$1");
   const vsk = s => sk(s).replace(/[aeiou]/g, "*");
-
-  const SK_MAP = {};
-  const VSK_MAP = {};
+  const SK_MAP = {}, VSK_MAP = {};
   for (const [k, v] of Object.entries(ROOTS)) {
     const s1 = sk(k), s2 = vsk(k);
     if (!SK_MAP[s1]) SK_MAP[s1] = v;
@@ -425,13 +549,16 @@
     if (!VSK_MAP[s2].includes(v)) VSK_MAP[s2].push(v);
   }
 
-  // সম্পূর্ণ ফোনেটিক ইঞ্জিন (অজানা শব্দের জন্য)
+  // সম্পূর্ণ ফোনেটিক ইঞ্জিন (রেফ, র-ফলা, য-ফলা, যুক্তবর্ণসহ)
   const RULES = [
     ["ksh","ক্ষ","c"],["kkh","ক্ষ","c"],["ngk","ঙ্ক","c"],["ngg","ঙ্গ","c"],["ndh","ন্ধ","c"],
-    ["nth","ন্থ","c"],["sth","স্থ","c"],["shr","শ্র","c"],["shch","শ্চ","c"],["chh","ছ","c"],
-    ["ch","চ","c"],["nd","ন্দ","c"],["nt","ন্ত","c"],["st","স্ত","c"],["kt","ক্ত","c"],
-    ["pt","প্ত","c"],["bd","ব্দ","c"],["pr","প্র","c"],["tr","ত্র","c"],["kr","ক্র","c"],
-    ["gr","গ্র","c"],["br","ব্র","c"],["dr","দ্র","c"],["sm","স্ম","c"],["sw","স্ব","c"],
+    ["nth","ন্থ","c"],["sth","স্থ","c"],["shr","শ্র","c"],["shch","শ্চ","c"],
+    ["rth","র্থ","c"],["rdh","র্ধ","c"],["rsh","র্শ","c"],["rm","র্ম","c"],["rn","র্ণ","c"],
+    ["rt","র্ত","c"],["rd","র্দ","c"],["rg","র্গ","c"],["rj","র্জ","c"],["rp","র্প","c"],
+    ["rb","র্ব","c"],["ry","র্য","c"],
+    ["chh","ছ","c"],["ch","চ","c"],["nd","ন্দ","c"],["nt","ন্ত","c"],["st","স্ত","c"],
+    ["kt","ক্ত","c"],["pt","প্ত","c"],["bd","ব্দ","c"],["pr","প্র","c"],["tr","ত্র","c"],
+    ["kr","ক্র","c"],["gr","গ্র","c"],["br","ব্র","c"],["dr","দ্র","c"],["sm","স্ম","c"],["sw","স্ব","c"],
     ["nn","ন্ন","c"],["mm","ম্ম","c"],["tt","ত্ত","c"],["dd","দ্দ","c"],["ll","ল্ল","c"],
     ["ng","ং","c"],["kh","খ","c"],["gh","ঘ","c"],["jh","ঝ","c"],["Th","ঠ","c"],
     ["Dh","ঢ","c"],["th","থ","c"],["dh","ধ","c"],["ph","ফ","c"],["bh","ভ","c"],["sh","শ","c"],
@@ -447,7 +574,7 @@
   function phonetic(w, oKar = false) {
     let out = "", i = 0, prevC = false;
     while (i < w.length) {
-      if (BN_NUM[w[i]]) { out += BN_NUM[w[i]]; prevC = false; i++; continue; }
+      if (BN_DIG[w[i]]) { out += BN_DIG[w[i]]; prevC = false; i++; continue; }
       let m = null;
       for (const r of RULES) { if (w.startsWith(r[0], i)) { m = r; break; } }
       if (!m) { out += w[i]; prevC = false; i++; continue; }
@@ -460,38 +587,39 @@
     return out;
   }
 
-  // লার্নিং মেমোরি
+  // স্টোরেজ ও প্রোগ্রেস
   const loadJ = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch { return f; } };
   const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  let learned = loadJ("bai_learned", {});
-  let bigrams = loadJ("bai_bigrams", {});
-  let bestWpm = loadJ("bai_bestwpm", 0);
+  let learned = loadJ("bs_learned", {});
+  let bigrams = loadJ("bs_bigrams", {});
+  let stats = loadJ("bs_stats", { xp: 0, bestWpm: 0, doneLessons: [] });
+
+  function updateHeaderStats() {
+    document.getElementById("topXp").textContent = stats.xp;
+    document.getElementById("topWpm").textContent = stats.bestWpm;
+    const rank = stats.xp >= 500 ? "গ্র্যান্ডমাস্টার" : stats.xp >= 250 ? "মাস্টার" : stats.xp >= 100 ? "দক্ষ" : "শিক্ষানবিশ";
+    document.getElementById("topRank").textContent = rank;
+    saveJ("bs_stats", stats);
+  }
 
   function getCands(raw) {
     const low = raw.toLowerCase();
     const list = [];
     const add = w => { if (w && !list.includes(w)) list.push(w); };
-
     if (learned[low]) Object.entries(learned[low]).sort((a,b)=>b[1]-a[1]).forEach(([w])=>add(w));
     if (ROOTS[low]) add(ROOTS[low]);
-    const vb = tryVerb(low); if (vb) add(vb);
-    const ns = tryNounSuffix(low); if (ns) add(ns);
-
+    const mr = analyzeMorph(low); if (mr) add(mr.word);
     const s1 = sk(low); if (SK_MAP[s1]) add(SK_MAP[s1]);
     if (low.length >= 4 && !ROOTS[low]) {
-      const bucket = VSK_MAP[vsk(low)];
-      if (bucket) bucket.slice(0, 2).forEach(add);
+      const b = VSK_MAP[vsk(low)]; if (b) b.slice(0,2).forEach(add);
     }
-
-    add(phonetic(raw, false));
-    add(phonetic(raw, true));
-    add(raw);
+    add(phonetic(raw, false)); add(phonetic(raw, true)); add(raw);
     return list.slice(0, 4);
   }
 
-  // === ৩. সুপার-ফাস্ট এডিটর লজিক ===
+  // === ৩. স্মার্ট রাইটার ও হিউম্যান AI পলিশিং ===
   const ed = document.getElementById("ed");
-  const suggBar = document.getElementById("suggBar");
+  const suggStrip = document.getElementById("suggStrip");
   let bnMode = true, curSuggs = [], isNextMode = false, lastBn = "", undoRec = null;
 
   function wordAtCursor() {
@@ -503,35 +631,30 @@
   function renderSugg() {
     const t = ed.value.trim();
     document.getElementById("edStats").textContent = `শব্দ: ${t ? t.split(/\s+/).length : 0} | অক্ষর: ${ed.value.length}`;
-    if (!bnMode) { suggBar.innerHTML = `<span class="muted">ইংরেজি মোড চালু (F2 চেপে বাংলা অন করুন)</span>`; curSuggs = []; return; }
-
+    if (!bnMode) { suggStrip.innerHTML = `<span class="muted">ইংরেজি মোড চালু (F2 চেপে বাংলা চালু করুন)</span>`; curSuggs = []; return; }
     const info = wordAtCursor();
     if (info) {
-      isNextMode = false;
-      curSuggs = getCands(info.w);
-      suggBar.innerHTML = curSuggs.map((c, i) =>
-        `<span class="chip ${i===0?'on':''}" onclick="applyPick(${i},'')">${c} <small style="opacity:.6">Alt+${i+1}</small></span>`
+      isNextMode = false; curSuggs = getCands(info.w);
+      suggStrip.innerHTML = curSuggs.map((c, i) =>
+        `<span class="chip pill ${i===0?'active':''}" onclick="pickSugg(${i},'')">${c} <small>Alt+${i+1}</small></span>`
       ).join("");
       return;
     }
-
     const before = ed.value.slice(0, ed.selectionStart);
     if (before.endsWith(" ")) {
       const prev = before.trim().split(/\s+/).pop() || "";
       const nxt = bigrams[prev] ? Object.entries(bigrams[prev]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,4) : [];
       if (nxt.length) {
         isNextMode = true; curSuggs = nxt;
-        suggBar.innerHTML = `<span class="muted">🔮 পরের শব্দ:</span>` + nxt.map((c, i) =>
-          `<span class="chip nxt" onclick="applyPick(${i},' ')">${c}</span>`
-        ).join("");
+        suggStrip.innerHTML = `<span class="muted">🔮 পরের শব্দ:</span>` + nxt.map((c,i)=>`<span class="pill next" onclick="pickSugg(${i},' ')">${c}</span>`).join("");
         return;
       }
     }
     isNextMode = false; curSuggs = [];
-    suggBar.innerHTML = `<span class="muted">সাজেশন: টাইপ শুরু করুন...</span>`;
+    suggStrip.innerHTML = `<span class="muted">সাজেশন: টাইপ শুরু করুন...</span>`;
   }
 
-  function applyPick(idx, trail = " ") {
+  function pickSugg(idx, trail = " ") {
     const ch = curSuggs[idx]; if (!ch) return;
     if (isNextMode) {
       const p = ed.selectionStart, ins = ch + " ";
@@ -548,7 +671,7 @@
       const k = info.w.toLowerCase();
       if (!learned[k]) learned[k] = {};
       learned[k][ch] = (learned[k][ch] || 0) + 1;
-      saveJ("bai_learned", learned);
+      saveJ("bs_learned", learned);
     }
     learnPair(lastBn, ch); lastBn = ch;
     renderLearned(); renderSugg();
@@ -558,10 +681,10 @@
     if (!w1 || !w2) return;
     if (!bigrams[w1]) bigrams[w1] = {};
     bigrams[w1][w2] = (bigrams[w1][w2] || 0) + 1;
-    saveJ("bai_bigrams", bigrams);
+    saveJ("bs_bigrams", bigrams);
   }
 
-  function undoWord() {
+  function undoLast() {
     if (!undoRec) return;
     ed.value = ed.value.slice(0, undoRec.s) + undoRec.orig + ed.value.slice(undoRec.e);
     ed.focus(); ed.setSelectionRange(undoRec.s + undoRec.orig.length, undoRec.s + undoRec.orig.length);
@@ -573,10 +696,9 @@
     if (e.key === "F2") { e.preventDefault(); toggleMode(); return; }
     if (!bnMode) return;
     if (e.altKey && ["1","2","3","4"].includes(e.key)) {
-      const i = Number(e.key) - 1;
-      if (curSuggs[i]) { e.preventDefault(); applyPick(i, " "); }
+      const i = Number(e.key) - 1; if (curSuggs[i]) { e.preventDefault(); pickSugg(i, " "); }
     } else if ((e.key === " " || e.key === "Enter") && !isNextMode && curSuggs.length && wordAtCursor()) {
-      e.preventDefault(); applyPick(0, e.key === "Enter" ? "\n" : " ");
+      e.preventDefault(); pickSugg(0, e.key === "Enter" ? "\n" : " ");
     }
   });
 
@@ -584,197 +706,335 @@
     bnMode = !bnMode;
     const b = document.getElementById("modeBtn");
     b.textContent = bnMode ? "বাংলা: ON (F2)" : "ইংরেজি: ON (F2)";
-    b.className = bnMode ? "btn pri" : "btn off";
+    b.className = bnMode ? "btn btn-pri" : "btn btn-off";
     renderSugg(); ed.focus();
   }
 
-  function decodeText(t) {
-    return t.replace(/[a-zA-Z0-9]+/g, w => getCands(w)[0])
-            .replace(/\bএই টা\b/g, "এইটা").replace(/\bহই নাই\b/g, "হয় নাই").replace(/\s{2,}/g, " ").trim();
-  }
-
-  function runAI(mode) {
+  function aiPolish(mode) {
     let t = ed.value.trim(); if (!t) return;
-    t = decodeText(t);
+    t = t.replace(/[a-zA-Z0-9]+/g, w => getCands(w)[0])
+         .replace(/\bএই টা\b/g,"এইটা").replace(/\bহই নাই\b/g,"হয় নাই");
     if (mode === "formal") {
-      t = t.replace(/হয় নাই/g,"হয়নি").replace(/করতেছি|করতেসি/g,"করছি").replace(/প্লিজ/g,"দয়া করে").replace(/করেন\b/g,"করুন");
+      t = t.replace(/হয় নাই/g,"হয়নি").replace(/করি নাই/g,"করিনি").replace(/করতেসি|করতেছি/g,"করছি")
+           .replace(/প্লিজ/g,"দয়া করে").replace(/করেন\b/g,"করুন").replace(/দেন\b/g,"প্রদান করুন");
     }
-    if (mode === "grammar" || mode === "formal") {
-      t = t.replace(/জানিনা/g,"জানি না").replace(/কিভাবে/g,"কীভাবে").replace(/\s+([।,?!])/g,"$1");
-      if (!/[।?!]$/.test(t)) t += "।";
+    if (mode === "human" || mode === "formal") {
+      t = t.replace(/জানিনা/g,"জানি না").replace(/পারিনা/g,"পারি না").replace(/কিভাবে/g,"কীভাবে")
+           .replace(/এখনো/g,"এখনও").replace(/\s+([।,?!])/g,"$1").replace(/\s{2,}/g," ");
+      t = t.split("\n").map(line => {
+        line = line.trim();
+        if (!line || /[।?!.]$/.test(line)) return line;
+        return line + (/(কেমন|কোথায়|কখন|কেন|কত|কী\s)/.test(line) ? "?" : "।");
+      }).join("\n");
     }
     ed.value = t;
-    document.getElementById("edStatus").textContent = "✨ সম্পন্ন!";
+    document.getElementById("edStatus").textContent = "✨ হিউম্যান-পলিশ সম্পন্ন!";
     renderSugg();
   }
 
-  function demoTest() {
-    ed.value = "shuper fist load nai jata oii rokon make koren plz 450 word only adv kiso koren";
-    runAI("decode");
+  function runDemoMsg() {
+    ed.value = "vai ei emon ekta enging add koren human made mone hoi totaly profrestion hobe";
+    aiPolish("human");
   }
-  function insertDateEd() {
+
+  function loadTemplate(kind) {
+    const bd = getBnDate(new Date());
+    const tmpl = {
+      leave: `তারিখ: ${bd.full}\nবরাবর,\nব্যবস্থাপক মহোদয়\n[প্রতিষ্ঠানের নাম]\n\nবিষয়: জরুরি ছুটির জন্য আবেদন।\n\nজনাব,\nসবিনয় নিবেদন এই যে, ব্যক্তিগত/অসুস্থতাজনিত কারণে আমি আগামীকাল অফিসে উপস্থিত থাকতে পারব না। অতএব, অনুগ্রহ করে আমাকে ১ দিনের ছুটি মঞ্জুর করলে বাধিত থাকব।\n\nবিনীত নিবেদক,\n[আপনার নাম]`,
+      email: `তারিখ: ${bd.full}\nবিষয়: কাজের অগ্রগতি ও মিটিং প্রসঙ্গে।\n\nআসসালামু আলাইকুম,\nআশা করি ভালো আছেন। আমাদের চলমান প্রজেক্টের সর্বশেষ তথ্য আপনাকে পাঠানো হলো। অনুগ্রহ করে সময়মতো দেখে আপনার মূল্যবান মতামত জানাবেন।\n\nধন্যবাদান্তে,\n[আপনার নাম]`,
+      notice: `বিজ্ঞপ্তি\nতারিখ: ${bd.full}\n\nসংশ্লিষ্ট সকলের অবগতির জন্য জানানো যাচ্ছে যে, আগামীকাল অফিসের কার্যক্রম যথানিয়মে পরিচালিত হবে। সকলকে সময়মতো উপস্থিত থাকার জন্য অনুরোধ করা হলো।`
+    };
+    ed.value = tmpl[kind] || "";
+    renderSugg();
+  }
+  function insertTodayDate() {
     const p = ed.selectionStart, ins = getBnDate(new Date()).full + " ";
     ed.value = ed.value.slice(0, p) + ins + ed.value.slice(ed.selectionEnd);
     ed.focus(); renderSugg();
   }
-  function copyEd() { navigator.clipboard.writeText(ed.value); document.getElementById("edStatus").textContent = "📋 কপি হয়েছে!"; }
-  function clearEd() { ed.value = ""; lastBn = ""; undoRec = null; renderSugg(); }
+  function copyEditor() { navigator.clipboard.writeText(ed.value); document.getElementById("edStatus").textContent = "📋 কপি হয়েছে!"; }
+  function clearEditor() { ed.value = ""; lastBn = ""; undoRec = null; renderSugg(); }
+  function exportTxt() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ed.value], {type:"text/plain;charset=utf-8"}));
+    a.download = "bangla-document.txt"; a.click();
+  }
+  function exportDoc() {
+    const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style="font-family:'Hind Siliguri',sans-serif;font-size:14pt;line-height:1.7;">${ed.value.replace(/\n/g,"<br>")}</body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(['\ufeff', html], {type:"application/msword"}));
+    a.download = "bangla-document.doc"; a.click();
+  }
 
-  // === ৪. লার্নিং প্যানেল ===
-  function teachWord() {
-    const en = document.getElementById("tEn").value.trim().toLowerCase();
-    const bn = document.getElementById("tBn").value.trim();
+  // Learning Sidebar
+  function teachCustom() {
+    const en = document.getElementById("teachEn").value.trim().toLowerCase();
+    const bn = document.getElementById("teachBn").value.trim();
     if (!en || !bn) return;
     if (!learned[en]) learned[en] = {};
     learned[en][bn] = (learned[en][bn] || 0) + 5;
-    saveJ("bai_learned", learned);
-    document.getElementById("tEn").value = ""; document.getElementById("tBn").value = "";
+    saveJ("bs_learned", learned);
+    document.getElementById("teachEn").value = ""; document.getElementById("teachBn").value = "";
     renderLearned();
   }
-  function trainBulk() {
-    const txt = document.getElementById("bulkTxt").value.trim(); if (!txt) return;
+  function trainParagraph() {
+    const txt = document.getElementById("bulkTrain").value.trim(); if (!txt) return;
     const ws = txt.replace(/[।?!,;:"']/g," ").split(/\s+/).filter(Boolean);
     for (let i = 0; i < ws.length - 1; i++) learnPair(ws[i], ws[i + 1]);
-    document.getElementById("bulkTxt").value = "";
+    document.getElementById("bulkTrain").value = "";
     renderLearned();
-    document.getElementById("brainInfo").textContent = `✅ ${ws.length}টি শব্দ থেকে AI শিখে নিয়েছে!`;
+    document.getElementById("learnStatus").textContent = `✅ ${ws.length}টি শব্দ থেকে AI শিখেছে!`;
   }
   function renderLearned() {
     const entries = Object.entries(learned);
     const pairCnt = Object.values(bigrams).reduce((a, m) => a + Object.keys(m).length, 0);
-    document.getElementById("brainInfo").textContent = `শেখা শব্দ: ${entries.length} | বাক্য-জোড়া: ${pairCnt}`;
-    document.getElementById("learnedList").innerHTML = entries.slice().reverse().slice(0, 30).map(([en, m]) => {
+    document.getElementById("learnStatus").textContent = `শেখা শব্দ: ${entries.length} | বাক্য-জোড়া: ${pairCnt}`;
+    document.getElementById("learnedList").innerHTML = entries.slice().reverse().slice(0,25).map(([en, m]) => {
       const top = Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0];
-      return `<div class="l-item"><span><b>${en}</b> → ${top}</span><span style="cursor:pointer;color:#f87171" onclick="delete learned['${en}'];saveJ('bai_learned',learned);renderLearned()">✕</span></div>`;
+      return `<div class="l-row"><span><b>${en}</b> → ${top}</span><span style="cursor:pointer;color:#f87171" onclick="delete learned['${en}'];saveJ('bs_learned',learned);renderLearned()">✕</span></div>`;
     }).join("");
   }
 
-  // === ৫. বিল্ট-ইন বাংলা AI সহকারী ===
-  function askPreset(q) { document.getElementById("aiIn").value = q; sendAI(); }
-  function sendAI() {
-    const inp = document.getElementById("aiIn");
-    const raw = inp.value.trim(); if (!raw) return;
-    const log = document.getElementById("chatLog");
-    log.innerHTML += `<div class="msg u">${raw}</div>`;
-    inp.value = "";
+  // === ৪. ১৬ লেসনের টাইপিং একাডেমি ===
+  const LESSONS = [
+    {id:1,title:"পরিচিতি ও সহজ শব্দ",desc:"মৌলিক শব্দ",words:[{bn:"আমি",hint:"ami"},{bn:"তুমি",hint:"tumi"},{bn:"সে",hint:"se"},{bn:"ভালো",hint:"bhalo"},{bn:"আছি",hint:"achi"}]},
+    {id:2,title:"দৈনন্দিন কথা",desc:"কথোপকথন",words:[{bn:"আপনি",hint:"apni"},{bn:"কেমন",hint:"kemon"},{bn:"আছেন",hint:"achen"},{bn:"আমার",hint:"amar"},{bn:"দেশ",hint:"desh"}]},
+    {id:3,title:"প্রকৃতি ও আকাশ",desc:"কার-ফলা প্র্যাকটিস",words:[{bn:"নদী",hint:"nodi"},{bn:"ফুল",hint:"phul"},{bn:"আকাশ",hint:"akash"},{bn:"পাখি",hint:"pakhi"},{bn:"বৃষ্টি",hint:"brishti"}]},
+    {id:4,title:"যুক্তবর্ণ (সহজ)",desc:"প্রাথমিক যুক্তাক্ষর",words:[{bn:"বাংলাদেশ",hint:"bangladesh"},{bn:"সুন্দর",hint:"sundor"},{bn:"প্রথম",hint:"prothom"},{bn:"বন্ধু",hint:"bondhu"},{bn:"শব্দ",hint:"shobdo"}]},
+    {id:5,title:"যুক্তবর্ণ (অ্যাডভান্সড)",desc:"রেফ ও কঠিন যুক্তবর্ণ",words:[{bn:"ধর্ম",hint:"dhormo"},{bn:"কর্ম",hint:"kormo"},{bn:"বর্তমান",hint:"bortoman"},{bn:"নির্বাচন",hint:"nirbachon"},{bn:"পরিবর্তন",hint:"poriborton"}]},
+    {id:6,title:"বিজ্ঞান ও শিক্ষা",desc:"শিক্ষা বিষয়ক শব্দ",words:[{bn:"বিজ্ঞান",hint:"biggan"},{bn:"শিক্ষা",hint:"shikkha"},{bn:"ক্ষমতা",hint:"kshomota"},{bn:"স্বাধীন",hint:"swadhin"},{bn:"পৃথিবী",hint:"prithibi"}]},
+    {id:7,title:"সংখ্যা ও গণনা",desc:"বাংলা সংখ্যা",words:[{bn:"এক",hint:"ek"},{bn:"দুই",hint:"dui"},{bn:"পাঁচ",hint:"pach"},{bn:"দশ",hint:"dosh"},{bn:"২০২৬",hint:"2026"}]},
+    {id:8,title:"সপ্তাহের ৭ দিন",desc:"শনিবার থেকে শুক্রবার",words:[{bn:"শনিবার",hint:"shonibar"},{bn:"রবিবার",hint:"robibar"},{bn:"সোমবার",hint:"sombar"},{bn:"মঙ্গলবার",hint:"mongolbar"},{bn:"শুক্রবার",hint:"shukrobar"}]},
+    {id:9,title:"বাংলা মাস (১ম ভাগ)",desc:"বৈশাখ–আশ্বিন",words:[{bn:"বৈশাখ",hint:"boishakh"},{bn:"জ্যৈষ্ঠ",hint:"joishtho"},{bn:"আষাঢ়",hint:"asharh"},{bn:"শ্রাবণ",hint:"srabon"},{bn:"ভাদ্র",hint:"bhadro"}]},
+    {id:10,title:"বাংলা মাস (২য় ভাগ)",desc:"কার্তিক–চৈত্র",words:[{bn:"কার্তিক",hint:"kartik"},{bn:"অগ্রহায়ণ",hint:"ogrohayon"},{bn:"পৌষ",hint:"poush"},{bn:"মাঘ",hint:"magh"},{bn:"ফাল্গুন",hint:"falgun"}]},
+    {id:11,title:"ক্রিয়াপদ ও কাল",desc:"ক্রিয়ামূল অনুশীলন",words:[{bn:"করছি",hint:"korchi"},{bn:"করেছেন",hint:"korechen"},{bn:"দেখব",hint:"dekhbo"},{bn:"লিখেছি",hint:"likhechi"},{bn:"পারবেন",hint:"parben"}]},
+    {id:12,title:"বিভক্তি ও প্রত্যয়",desc:"দেশের, ঢাকায়, বাড়িতে",words:[{bn:"দেশের",hint:"desher"},{bn:"ঢাকায়",hint:"dhakay"},{bn:"বাড়িতে",hint:"barite"},{bn:"বইটি",hint:"boiti"},{bn:"বন্ধুদের",hint:"bondhuder"}]},
+    {id:13,title:"অফিস ও ইমেইল",desc:"অফিশিয়াল ভাষা",words:[{bn:"আসসালামু",hint:"assalamu"},{bn:"আলাইকুম",hint:"alaikum"},{bn:"ধন্যবাদ",hint:"dhonnobad"},{bn:"ইমেইল",hint:"email"},{bn:"আবেদন",hint:"abedon"}]},
+    {id:14,title:"প্রযুক্তি ও পিসি",desc:"আধুনিক শব্দ",words:[{bn:"কম্পিউটার",hint:"computer"},{bn:"ল্যাপটপ",hint:"laptop"},{bn:"ইন্টারনেট",hint:"internet"},{bn:"সফটওয়্যার",hint:"software"},{bn:"কিবোর্ড",hint:"keyboard"}]},
+    {id:15,title:"প্রেরণামূলক বাক্য",desc:"বাক্য টাইপিং",words:[{bn:"সময়ের",hint:"shomoyer"},{bn:"কাজ",hint:"kaj"},{bn:"সময়ে",hint:"shomoye"},{bn:"করতে",hint:"korte"},{bn:"হবে",hint:"hobe"}]},
+    {id:16,title:"গ্র্যান্ডমাস্টার টেস্ট",desc:"সর্বশেষ চ্যালেঞ্জ",words:[{bn:"আমাদের",hint:"amader"},{bn:"প্রিয়",hint:"priyo"},{bn:"বাংলাদেশ",hint:"bangladesh"},{bn:"এগিয়ে",hint:"egiye"},{bn:"যাচ্ছে",hint:"jacche"}]}
+  ];
 
-    const low = raw.toLowerCase();
-    const bd = getBnDate(new Date());
-    let reply = "";
+  const KB_LAYOUT = [
+    [["q","ক্ব","f-pinky"],["w","ও","f-ring"],["e","এ/ে","f-mid"],["r","র","f-idx"],["t","ত/ট","f-idx"],["y","য/য়","f-idx"],["u","উ/ু","f-idx"],["i","ই/ি","f-mid"],["o","অ/ো","f-ring"],["p","প","f-pinky"]],
+    [["a","আ/া","f-pinky"],["s","স/শ","f-ring"],["d","দ/ড","f-mid"],["f","ফ","f-idx"],["g","গ","f-idx"],["h","হ","f-idx"],["j","জ","f-idx"],["k","ক","f-mid"],["l","ল","f-ring"]],
+    [["z","জ","f-pinky"],["x","ক্স","f-ring"],["c","চ/ক","f-mid"],["v","ভ","f-idx"],["b","ব","f-idx"],["n","ন/ণ","f-idx"],["m","ম","f-idx"]]
+  ];
 
-    if (low.includes("tarikh") || low.includes("date") || low.includes("ajke")) {
-      reply = `আজকের বাংলা তারিখ: **${bd.full}**\nবার: ${bd.wday} | ঋতু: ${bd.season}।`;
-    } else if (low.includes("12 mash") || low.includes("masher nam")) {
-      reply = `বাংলা ১২ মাসের নাম:\n১. বৈশাখ ২. জ্যৈষ্ঠ ৩. আষাঢ় ৪. শ্রাবণ ৫. ভাদ্র ৬. আশ্বিন\n৭. কার্তিক ৮. অগ্রহায়ণ ৯. পৌষ ১০. মাঘ ১১. ফাল্গুন ১২. চৈত্র।`;
-    } else if (low.includes("chuti") || low.includes("leave") || low.includes("abedon")) {
-      reply = `তারিখ: ${bd.full}\nবরাবর,\nমহোদয় / ব্যবস্থাপক মহোদয়\n\nবিষয়: অসুস্থতাজনিত ছুটির জন্য আবেদন।\n\nজনাব,\nসবিনয় নিবেদন এই যে, হঠাৎ অসুস্থতা/জরুরি কাজের কারণে আমি অফিসে উপস্থিত হতে পারছি না। অতএব, অনুগ্রহ করে আমাকে প্রয়োজনীয় ছুটি মঞ্জুর করলে বাধিত থাকব।\n\nবিনীত নিবেদক,\n[আপনার নাম]`;
-    } else if (low.includes("email") || low.includes("meeting")) {
-      reply = `বিষয়: আসন্ন মিটিং প্রসঙ্গে।\n\nআসসালামু আলাইকুম,\nআশা করি ভালো আছেন। আমাদের কাজের অগ্রগতি নিয়ে আলোচনার জন্য আগামীকাল একটি মিটিংয়ের আয়োজন করা হয়েছে। অনুগ্রহ করে সময়মতো উপস্থিত থাকার অনুরোধ রইল।\n\nধন্যবাদ,\n[আপনার নাম]`;
-    } else {
-      const dec = decodeText(raw);
-      reply = `ডিকোড ও পরিমার্জিত বাংলা:\n"${dec}${/[।?!]$/.test(dec) ? "" : "।"}"\n\n(টিপস: ছুটির আবেদন বা অফিস ইমেইল লিখতে চাইলে "2 diner chuti chai" বা "office email" লিখে পাঠান!)`;
-    }
-    log.innerHTML += `<div class="msg b">${reply}</div>`;
-    log.scrollTop = log.scrollHeight;
+  function drawKB(nextCh = "") {
+    document.getElementById("kbView").innerHTML = KB_LAYOUT.map(row =>
+      `<div class="kb-row">${row.map(([en,bn,fc])=>`<div class="key ${fc} ${nextCh && nextCh.toLowerCase()===en?'next':''}"><span class="en">${en.toUpperCase()}</span><span class="bn">${bn}</span></div>`).join("")}</div>`
+    ).join("") + `<div class="kb-row"><div class="key space ${nextCh===' '?'next':''}"><span class="en">SPACE (পরের শব্দ)</span></div></div>`;
   }
 
-  // === ৬. টাইপিং প্র্যাকটিস ও স্পিড টেস্ট ===
-  const P_SETS = {
-    easy: ["আমি","বাংলা","ভালোবাসি","আপনি","কেমন","আছেন","আমাদের","দেশ","অনেক","সুন্দর"],
-    verbs: ["করছি","করব","দেখেছি","লিখতে","পড়ছি","বললেন","পাঠাবো","শিখছি","যাব","আসবেন"],
-    conj: ["বাংলাদেশ","স্বাধীন","বিজ্ঞান","ক্ষমতা","প্রথম","শব্দ","বন্ধু","শিক্ষা","সংবাদ","কর্ম"],
-    para: "আমাদের প্রিয় দেশ বাংলাদেশ প্রকৃতির অপার সৌন্দর্যে ভরপুর। পিসিতে দ্রুত বাংলা টাইপ করতে পারলে অফিসের কাজ অনেক তাড়াতাড়ি শেষ করা যায়।".split(" ")
-  };
-  let pWords = [], pIdx = 0, pStart = null, pTimer = null;
-
-  function initPractice() {
-    clearInterval(pTimer); pIdx = 0; pStart = null;
-    pWords = P_SETS[document.getElementById("pSet").value];
-    document.getElementById("pTime").textContent = "0";
-    document.getElementById("pWpm").textContent = "0";
-    document.getElementById("pMsg").textContent = "";
-    const pi = document.getElementById("pIn"); pi.value = ""; pi.disabled = false;
-    renderP();
-  }
-  function renderP() {
-    document.getElementById("pTarget").innerHTML = pWords.map((w,i)=>
-      `<span class="tw ${i<pIdx?'done':(i===pIdx?'cur':'')}">${w}</span>`
+  let curLs = 0, lsIdx = 0, lsStart = null, lsAttempt = 0, lsErr = 0, showLsHint = true;
+  function renderLessons() {
+    document.getElementById("lessonsGrid").innerHTML = LESSONS.map((l,i)=>
+      `<div class="ls-card ${i===curLs?'active':''} ${stats.doneLessons.includes(l.id)?'done':''}" onclick="startLesson(${i})">
+        <div class="ls-num">Lesson ${l.id}</div><div class="ls-title">${l.title}</div><div class="ls-desc">${l.desc}</div>
+      </div>`
     ).join("");
   }
-  const pIn = document.getElementById("pIn");
-  pIn.addEventListener("input", () => {
-    if (!pStart && pIn.value.length) {
-      pStart = Date.now();
-      pTimer = setInterval(() => {
-        const s = Math.max(1, Math.round((Date.now() - pStart) / 1000));
-        document.getElementById("pTime").textContent = s;
-        document.getElementById("pWpm").textContent = Math.round((pIdx / s) * 60);
-      }, 400);
-    }
-    const v = pIn.value.trim();
-    document.getElementById("pPrev").textContent = v ? getCands(v)[0] : "প্রিভিউ";
+  function startLesson(i) {
+    curLs = i; lsIdx = 0; lsStart = null; lsAttempt = 0; lsErr = 0;
+    const l = LESSONS[i];
+    document.getElementById("lsHeading").textContent = `লেসন ${l.id}: ${l.title}`;
+    const inp = document.getElementById("lsInput"); inp.value = ""; inp.disabled = false;
+    document.getElementById("lsPreview").textContent = "প্রিভিউ";
+    document.getElementById("lsErr").textContent = "";
+    document.getElementById("lsWpm").textContent = "0";
+    document.getElementById("lsAcc").textContent = "100";
+    renderLessons(); drawLsTarget(); inp.focus();
+  }
+  function drawLsTarget() {
+    const l = LESSONS[curLs];
+    document.getElementById("lsTarget").innerHTML = l.words.map((w,i)=>`<span class="tw ${i<lsIdx?'done':(i===lsIdx?'cur':'')}">${w.bn}</span>`).join("");
+    document.getElementById("lsProg").textContent = `${lsIdx}/${l.words.length}`;
+    if (lsIdx < l.words.length) {
+      document.getElementById("lsHint").textContent = showLsHint ? l.words[lsIdx].hint : "লুকানো";
+      updateKbHighlight();
+    } else drawKB("");
+  }
+  function updateKbHighlight() {
+    if (!showLsHint) { drawKB(""); return; }
+    const l = LESSONS[curLs]; if (lsIdx >= l.words.length) return;
+    const hint = l.words[lsIdx].hint, typed = document.getElementById("lsInput").value.trim().toLowerCase();
+    if (getCands(typed).includes(l.words[lsIdx].bn)) drawKB(" ");
+    else if (hint.startsWith(typed)) drawKB(hint[typed.length] || " ");
+    else drawKB(hint[0]);
+  }
+  const lsIn = document.getElementById("lsInput");
+  lsIn.addEventListener("input", () => {
+    if (!lsStart && lsIn.value.length) lsStart = Date.now();
+    const v = lsIn.value.trim();
+    document.getElementById("lsPreview").textContent = v ? getCands(v)[0] : "প্রিভিউ";
+    document.getElementById("lsErr").textContent = "";
+    updateKbHighlight();
   });
-  pIn.addEventListener("keydown", e => {
-    if (e.key === " " || e.key === "Enter") {
-      e.preventDefault();
-      const v = pIn.value.trim(); if (!v || pIdx >= pWords.length) return;
-      const target = pWords[pIdx].replace(/[।,?!]/g, "");
-      if (getCands(v).some(c => c.replace(/[।,?!]/g,"") === target)) {
-        pIdx++; pIn.value = ""; document.getElementById("pMsg").textContent = "";
-        if (pIdx >= pWords.length) {
-          clearInterval(pTimer); pIn.disabled = true;
-          const s = Math.max(1, Math.round((Date.now() - pStart) / 1000));
-          const wpm = Math.round((pWords.length / s) * 60);
-          if (wpm > bestWpm) { bestWpm = wpm; saveJ("bai_bestwpm", bestWpm); document.getElementById("topWpm").textContent = bestWpm; }
-          document.getElementById("pMsg").textContent = `🎉 দারুণ! সম্পন্ন হয়েছে — আপনার স্পিড: ${wpm} WPM`;
-        }
-        renderP();
-      } else {
-        document.getElementById("pMsg").textContent = `আপনি লিখেছেন "${getCands(v)[0]}" — লক্ষ্য "${pWords[pIdx]}"`;
+  lsIn.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); checkLsWord(); } });
+  function checkLsWord() {
+    const l = LESSONS[curLs]; if (lsIdx >= l.words.length) return;
+    const raw = lsIn.value.trim(); if (!raw) return;
+    lsAttempt++;
+    const target = l.words[lsIdx].bn, cands = getCands(raw);
+    if (cands.includes(target)) {
+      lsIdx++; lsIn.value = "";
+      const mins = Math.max(0.04, (Date.now() - lsStart) / 60000);
+      const wpm = Math.round(lsIdx / mins);
+      const acc = Math.max(0, Math.round(((lsAttempt - lsErr) / lsAttempt) * 100));
+      document.getElementById("lsWpm").textContent = wpm;
+      document.getElementById("lsAcc").textContent = acc;
+      if (lsIdx >= l.words.length) {
+        lsIn.disabled = true;
+        stats.xp += 35; if (wpm > stats.bestWpm) stats.bestWpm = wpm;
+        if (!stats.doneLessons.includes(l.id)) stats.doneLessons.push(l.id);
+        updateHeaderStats(); renderLessons();
+        document.getElementById("lsErr").style.color = "#34d399";
+        document.getElementById("lsErr").textContent = `🎉 সম্পন্ন! স্পিড: ${wpm} WPM (+35 XP)`;
       }
+      drawLsTarget();
+    } else {
+      lsErr++;
+      document.getElementById("lsErr").style.color = "#fca5a5";
+      document.getElementById("lsErr").textContent = `লিখেছেন "${cands[0]}" — লক্ষ্য "${target}"`;
+    }
+  }
+  function skipLsWord() { if (lsIdx < LESSONS[curLs].words.length) { lsIdx++; lsIn.value = ""; drawLsTarget(); } }
+  function toggleLsHint() { showLsHint = !showLsHint; document.getElementById("hintBtn").textContent = showLsHint ? "👁️ হিন্ট: ON" : "🙈 হিন্ট: OFF"; drawLsTarget(); }
+
+  // === ৫. স্পিড টেস্ট ===
+  const PARAS = [
+    "আমাদের প্রিয় দেশ বাংলাদেশ প্রকৃতির অপার সৌন্দর্যে ভরপুর। নদী আকাশ ফুল পাখি এবং সবুজ গ্রাম সবার মন জয় করে নেয়।",
+    "বর্তমান যুগে কম্পিউটার ও ইন্টারনেট মানুষের জীবন অনেক সহজ করেছে। পিসিতে দ্রুত বাংলা টাইপ করতে পারলে অফিসের কাজ দ্রুত শেষ হয়।",
+    "শিক্ষা মানুষের জীবনের সবচেয়ে বড় আলো। প্রতিদিন নিয়মিত অনুশীলন করলে যেকোনো কঠিন কাজ সহজ হয়ে যায় এবং সফলতা আসে।"
+  ];
+  let spDur = 60, spLeft = 60, spTimerInt = null, spWords = [], spIdx = 0, spOk = 0, spOn = false;
+  function initSpeed(sec = 60) {
+    clearInterval(spTimerInt); spDur = sec; spLeft = sec; spIdx = 0; spOk = 0; spOn = false;
+    const mode = document.getElementById("spMode").value;
+    spWords = mode === "para" ? PARAS[Math.floor(Math.random()*PARAS.length)].split(" ") :
+      Array.from({length:30}, () => Object.values(ROOTS)[Math.floor(Math.random()*120)]);
+    document.getElementById("spTimer").textContent = spLeft;
+    document.getElementById("spWpm").textContent = "0";
+    document.getElementById("spOk").textContent = "0";
+    document.getElementById("spResult").textContent = "";
+    const si = document.getElementById("spInput"); si.value = ""; si.disabled = false;
+    renderSp();
+  }
+  function renderSp() {
+    document.getElementById("spTarget").innerHTML = spWords.map((w,i)=>`<span class="tw ${i<spIdx?'done':(i===spIdx?'cur':'')}">${w}</span>`).join("");
+  }
+  const spIn = document.getElementById("spInput");
+  spIn.addEventListener("input", () => {
+    if (!spOn && spIn.value.length) {
+      spOn = true;
+      spTimerInt = setInterval(() => {
+        spLeft--; document.getElementById("spTimer").textContent = spLeft;
+        document.getElementById("spWpm").textContent = Math.round(spOk / Math.max(0.05, (spDur - spLeft)/60));
+        if (spLeft <= 0) endSp();
+      }, 1000);
+    }
+    const v = spIn.value.trim(); document.getElementById("spPrev").textContent = v ? getCands(v)[0] : "প্রিভিউ";
+  });
+  spIn.addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault(); const r = spIn.value.trim(); if (!r || spIdx >= spWords.length) return;
+      const tClean = spWords[spIdx].replace(/[।,?!]/g,"");
+      if (getCands(r).some(c => c.replace(/[।,?!]/g,"") === tClean)) { spOk++; document.getElementById("spOk").textContent = spOk; }
+      spIdx++; spIn.value = ""; document.getElementById("spPrev").textContent = "প্রিভিউ";
+      if (spIdx >= spWords.length) endSp(); else renderSp();
     }
   });
+  function endSp() {
+    clearInterval(spTimerInt); spOn = false; spIn.disabled = true;
+    const wpm = Math.round(spOk / Math.max(0.05, (spDur - spLeft)/60));
+    document.getElementById("spWpm").textContent = wpm;
+    if (wpm > stats.bestWpm) stats.bestWpm = wpm;
+    stats.xp += spOk * 2; updateHeaderStats();
+    document.getElementById("spResult").textContent = `🏁 সম্পন্ন! স্পিড: ${wpm} WPM | সঠিক শব্দ: ${spOk}টি (+${spOk*2} XP)`;
+  }
 
-  // === ৭. তারিখ ক্যালেন্ডার ও ট্যাব ===
-  function setToday() {
-    const n = new Date();
-    document.getElementById("dPick").value = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
-    showPickedDate();
+  // === ৬. পূর্ণাঙ্গ মাসিক বাংলা ক্যালেন্ডার ===
+  let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+  function renderCalendar() {
+    const first = new Date(calYear, calMonth, 1);
+    const last = new Date(calYear, calMonth + 1, 0);
+    const bn1 = getBnDate(first), bn2 = getBnDate(last);
+    const bnRange = bn1.month === bn2.month ? `${bn1.month} ${toBn(bn1.year)}` : `${bn1.month} – ${bn2.month} ${toBn(bn2.year)}`;
+    document.getElementById("calTitle").textContent = `${bnRange} বঙ্গাব্দ`;
+    document.getElementById("calSub").textContent = `${EN_MONTHS_BN[calMonth]} ${toBn(calYear)} • ${bn1.season} ঋতু`;
+
+    const heads = ["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"].map(h=>`<div class="cal-head">${h}</div>`).join("");
+    let cells = Array(first.getDay()).fill(`<div class="cal-cell empty"></div>`).join("");
+    const now = new Date();
+
+    for (let d = 1; d <= last.getDate(); d++) {
+      const dt = new Date(calYear, calMonth, d);
+      const bd = getBnDate(dt);
+      const isToday = dt.toDateString() === now.toDateString();
+      cells += `<div class="cal-cell ${isToday?'today':''}" onclick="selectCalDay(${calYear},${calMonth},${d})">
+        <div class="cal-en"><span>${toBn(d)}</span><span>${isToday?'আজ':''}</span></div>
+        <div class="cal-bn">${toBn(bd.day)}</div>
+        <div class="cal-sub">${bd.month}</div>
+      </div>`;
+    }
+    document.getElementById("calGrid").innerHTML = heads + cells;
   }
-  function showPickedDate() {
-    const v = document.getElementById("dPick").value; if (!v) return;
+  function shiftMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  }
+  function resetCalToday() {
+    const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); renderCalendar();
+    selectCalDay(calYear, calMonth, n.getDate());
+  }
+  function selectCalDay(y, m, d) {
+    document.getElementById("datePick").value = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    pickDateDetails();
+  }
+  function pickDateDetails() {
+    const v = document.getElementById("datePick").value; if (!v) return;
     const [y,m,d] = v.split("-").map(Number);
-    const b = getBnDate(new Date(y, m - 1, d));
-    document.getElementById("dOut").innerHTML = `<h2 style="margin:0 0 6px;color:#a7f3d0">${b.full}</h2><div>বার: <b>${b.wday}</b> • ঋতু: <b>${b.season}</b></div>`;
+    const bd = getBnDate(new Date(y, m-1, d));
+    document.getElementById("dateDetailBox").innerHTML = `
+      <div style="font-size:21px; font-weight:700; color:#a7f3d0;">${bd.full}</div>
+      <div style="margin-top:6px;">বার: <b>${bd.wday}</b> • ঋতু: <b>${bd.season}</b></div>
+      <div class="muted" style="margin-top:4px;">ইংরেজি: ${toBn(d)} ${EN_MONTHS_BN[m-1]} ${toBn(y)}</div>
+    `;
   }
-  function openTab(id, btn) {
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    document.getElementById("p-" + id).classList.add("active");
+
+  // === ৭. মরফোলজি ও ফোনেটিক ল্যাব ===
+  function analyzeWord() {
+    const raw = document.getElementById("labInput").value.trim();
+    const out = document.getElementById("labOutput");
+    if (!raw) { out.innerHTML = "উপরে যেকোনো বাংলিশ শব্দ লিখুন..."; return; }
+    const low = raw.toLowerCase();
+    const morph = analyzeMorph(low);
+    const cands = getCands(raw);
+    let trace = "";
+    if (ROOTS[low]) trace = `সরাসরি ডিকশনারি ম্যাচ → <b>${ROOTS[low]}</b>`;
+    else if (morph) trace = `কম্বিনেটরিয়াল ইঞ্জিন বিশ্লেষণ: <b>${morph.type}</b> → <b>${morph.word}</b>`;
+    else if (SK_MAP[sk(low)]) trace = `ফাজি স্কেলেটন অটো-কারেক্ট → <b>${SK_MAP[sk(low)]}</b>`;
+    else trace = `লাইভ ফোনেটিক রুলস রূপান্তর → <b>${phonetic(raw, false)}</b>`;
+    out.innerHTML = `<div>বিশ্লেষণ: ${trace}</div><div style="margin-top:8px;">শীর্ষ সাজেশনসমূহ: <b>${cands.join(" , ")}</b></div>`;
+  }
+
+  function goView(name, btn) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("v-" + name).classList.add("active");
     btn.classList.add("active");
+    if (name === "speed" && spWords.length === 0) initSpeed(60);
   }
 
   // স্টার্টআপ
-  document.getElementById("topBanglaDate").textContent = getBnDate(new Date()).full;
-  document.getElementById("topWpm").textContent = bestWpm;
+  document.getElementById("topBnDate").textContent = getBnDate(new Date()).full;
+  updateHeaderStats();
   renderLearned();
-  initPractice();
-  setToday();
-</script>
-<script>
-// Script for the starter page. It does nothing if the button isn't there.
-const button = document.getElementById('greet');
-const message = document.getElementById('message');
-let clicks = 0;
-
-if (button && message) {
-  button.addEventListener('click', () => {
-    clicks += 1;
-    message.textContent = `Hello! You clicked ${clicks} time${clicks === 1 ? '' : 's'}.`;
-    console.log('Button clicked', clicks);
-  });
-}
-
+  startLesson(0);
+  resetCalToday();
 </script>
 </body>
 </html>
