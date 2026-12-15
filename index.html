@@ -3,117 +3,534 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BanglaType Master 100+ — কোর্স, গেমস, টাইপ টেস্ট, YouTube ও AI স্টুডিও</title>
+  <title>BanglaType Master 100+ — কোর্স, গেমস, টাইপ টেস্ট, YouTube ও AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg:#070b14; --surface:#0e1525; --card:#151e32; --card2:#1c2740;
-      --border:#26344f; --text:#f1f5f9; --muted:#94a3b8;
-      --accent:#10b981; --accent-soft:rgba(16,185,129,0.14);
-      --indigo:#6366f1; --indigo-soft:rgba(99,102,241,0.16);
-      --amber:#f59e0b; --danger:#ef4444;
-    }
-    body.theme-midnight { --bg:#050517; --surface:#0d0e2b; --card:#161842; --border:#2b2f6c; --accent:#38bdf8; --accent-soft:rgba(56,189,248,0.15); }
-    body.theme-light { --bg:#f1f5f9; --surface:#ffffff; --card:#e2e8f0; --card2:#cbd5e1; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --accent:#059669; --accent-soft:rgba(5,150,105,0.12); }
-
+    :root{--bg:#070b14;--sur:#0e1525;--card:#151e32;--card2:#1c2740;--brd:#26344f;--txt:#f1f5f9;--mut:#94a3b8;--acc:#10b981;--accs:rgba(16,185,129,0.14);--ind:#6366f1;--inds:rgba(99,102,241,0.16);--amb:#f59e0b;--red:#ef4444}
+    body.theme-midnight{--bg:#050517;--sur:#0d0e2b;--card:#161842;--brd:#2b2f6c;--acc:#38bdf8;--accs:rgba(56,189,248,0.15)}
+    body.theme-light{--bg:#f1f5f9;--sur:#fff;--card:#e2e8f0;--card2:#cbd5e1;--brd:#cbd5e1;--txt:#0f172a;--mut:#475569;--acc:#059669;--accs:rgba(5,150,105,0.12)}
     *{box-sizing:border-box;font-family:'Hind Siliguri','Segoe UI',system-ui,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
-
-    .topbar{
-      background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;
-      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
-      position:sticky;top:0;z-index:100;
-    }
-    .brand{display:flex;align-items:center;gap:10px}
-    .brand-icon{
-      width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
-      background:linear-gradient(135deg,#10b981,#4f46e5);font-size:20px;font-weight:700;color:#fff;
-    }
-    .brand h1{margin:0;font-size:17px}.brand p{margin:0;font-size:11px;color:var(--muted)}
-    .top-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-    .chip{
-      background:var(--card);border:1px solid var(--border);padding:4px 10px;
-      border-radius:999px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;
-    }
-    .chip b{color:var(--accent)}
-
-    .nav-wrap{
-      background:var(--surface);border-bottom:1px solid var(--border);
-      padding:8px 14px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;
-    }
-    .nav-btn{
-      background:transparent;border:1px solid transparent;color:var(--muted);
-      padding:7px 13px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;
-    }
-    .nav-btn:hover{background:var(--card);color:var(--text)}
-    .nav-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-
-    .container{max-width:1240px;margin:16px auto;padding:0 16px 40px}
+    body{margin:0;background:var(--bg);color:var(--txt);min-height:100vh}
+    .topbar{background:var(--sur);border-bottom:1px solid var(--brd);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:99}
+    .brand{display:flex;align-items:center;gap:10px}.logo{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#10b981,#4f46e5);font-weight:800;font-size:19px;color:#fff}
+    .brand h1{margin:0;font-size:16.5px}.brand p{margin:0;font-size:11px;color:var(--mut)}
+    .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+    .chip{background:var(--card);border:1px solid var(--brd);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+    .chip b{color:var(--acc)}
+    .nav{background:var(--sur);border-bottom:1px solid var(--brd);padding:8px 12px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+    .nbtn{background:transparent;border:1px solid transparent;color:var(--mut);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+    .nbtn:hover{background:var(--card);color:var(--txt)}.nbtn.active{background:var(--accs);border-color:var(--acc);color:var(--acc)}
+    .wrap{max-width:1240px;margin:16px auto;padding:0 14px 40px}
     .view{display:none}.view.active{display:block}
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,0.18)}
-    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .between{justify-content:space-between}
-
-    button.btn{
-      background:var(--card);border:1px solid var(--border);color:var(--text);
-      padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;
-      display:inline-flex;align-items:center;gap:5px;
-    }
+    .card{background:var(--sur);border:1px solid var(--brd);border-radius:14px;padding:16px;box-shadow:0 8px 22px rgba(0,0,0,0.18)}
+    button.btn{background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
     button.btn:hover{filter:brightness(1.08)}
-    button.btn-pri{background:var(--accent);border-color:var(--accent);color:#fff}
-    button.btn-ai{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#6366f1;color:#fff}
-
-    textarea,input[type=text],input[type=number],input[type=date],select{
-      width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);
-      border-radius:10px;padding:10px 13px;font-size:15.5px;outline:none;
-    }
-    textarea:focus,input:focus{border-color:var(--accent)}
-
-    .grid-2{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
-    .split-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    @media(max-width:940px){.grid-2,.split-2{grid-template-columns:1fr}}
-
-    /* 105+ Course Grid */
-    .unit-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-    .u-btn{
-      background:var(--card);border:1px solid var(--border);color:var(--muted);
-      padding:5px 11px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;
-    }
-    .u-btn.active{background:var(--indigo-soft);border-color:var(--indigo);color:#fff}
-    .lessons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px}
-    .ls-card{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px;cursor:pointer;position:relative}
-    .ls-card.active{border-color:var(--accent);background:var(--accent-soft)}
-    .ls-card.done::after{content:"✅";position:absolute;top:7px;right:8px;font-size:12px}
-
-    /* Target & Keyboard */
-    .target-box{
-      background:var(--bg);border:1px solid var(--border);border-radius:12px;
-      padding:16px;font-size:21px;line-height:1.85;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;
-    }
-    .tw{padding:2px 8px;border-radius:6px;color:var(--muted)}
-    .tw.done{color:var(--accent);background:var(--accent-soft)}
-    .tw.cur{color:var(--text);background:var(--indigo-soft);border-bottom:3px solid var(--indigo);font-weight:700}
-
-    /* Games */
-    .game-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;margin-bottom:14px}
-    .g-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px;cursor:pointer;text-align:center}
-    .g-card.active{background:var(--indigo-soft);border-color:var(--indigo)}
-    .g-pane{display:none}.g-pane.active{display:block}
-    .arena-box{position:relative;height:300px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:10px 0}
-    .fall-word{position:absolute;background:var(--card2);border:1px solid var(--indigo);color:#fff;padding:5px 12px;border-radius:999px;font-size:16px;font-weight:700;white-space:nowrap}
-    .fall-word small{color:#fde68a;font-size:11px;margin-left:5px}
-    .balloon{position:absolute;width:94px;height:102px;border-radius:50% 50% 45% 45%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15.5px;box-shadow:inset -6px -8px 16px rgba(0,0,0,0.28)}
-    .balloon::after{content:"";position:absolute;bottom:-16px;width:2px;height:16px;background:#94a3b8}
-    .race-track{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;margin:10px 0}
-    .lane{position:relative;height:44px;background:var(--card);border-radius:999px;margin:8px 0;overflow:hidden;display:flex;align-items:center;padding:0 14px}
-    .racer{position:absolute;font-size:24px;transition:left 0.2s ease;left:10px}
-
-    /* YouTube */
-    .yt-frame{width:100%;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--border);background:#000}
-    .yt-saved{max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-top:8px}
-    .yt-item{background:var(--bg);border:1px solid var(--border);padding:7px 10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;cursor:pointer}
-
-    /* Calendar & Dict */
+    button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+    button.ai{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#6366f1;color:#fff}
+    textarea,input[type=text],input[type=number],input[type=date],select{width:100%;background:var(--bg);border:1px solid var(--brd);color:var(--txt);border-radius:9px;padding:10px 12px;font-size:15.5px;outline:none}
+    textarea:focus,input:focus{border-color:var(--acc)}
+    .grid2{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+    .split2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:920px){.grid2,.split2{grid-template-columns:1fr}}
+    .ubtn{background:var(--card);border:1px solid var(--brd);color:var(--mut);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600}
+    .ubtn.active{background:var(--inds);border-color:var(--ind);color:#fff}
+    .ls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px;margin:10px 0 14px}
+    .ls-card{background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:8px;cursor:pointer;position:relative;font-size:12.5px}
+    .ls-card.active{border-color:var(--acc);background:var(--accs)}.ls-card.done::after{content:"✅";position:absolute;top:6px;right:7px;font-size:11px}
+    .tbox{background:var(--bg);border:1px solid var(--brd);border-radius:11px;padding:15px;font-size:21px;line-height:1.85;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+    .tw{padding:2px 7px;border-radius:5px;color:var(--mut)}.tw.done{color:var(--acc);background:var(--accs)}.tw.cur{color:var(--txt);background:var(--inds);border-bottom:3px solid var(--ind);font-weight:700}
+    .gtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:12px}
+    .gcard{background:var(--sur);border:1px solid var(--brd);border-radius:10px;padding:10px;cursor:pointer;text-align:center}
+    .gcard.active{background:var(--inds);border-color:var(--ind)}
+    .gpane{display:none}.gpane.active{display:block}
+    .abox{position:relative;height:290px;background:var(--bg);border:1px solid var(--brd);border-radius:11px;overflow:hidden;margin:10px 0}
+    .fword{position:absolute;background:var(--card2);border:1px solid var(--ind);color:#fff;padding:5px 11px;border-radius:999px;font-size:16px;font-weight:700;white-space:nowrap}
+    .fword small{color:#fde68a;font-size:11px;margin-left:4px}
+    .balloon{position:absolute;width:90px;height:98px;border-radius:50% 50% 45% 45%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}
+    .track{background:var(--bg);border:1px solid var(--brd);border-radius:11px;padding:14px;margin:10px 0}
+    .lane{position:relative;height:42px;background:var(--card);border-radius:999px;margin:7px 0;display:flex;align-items:center;padding:0 12px}
+    .racer{position:absolute;font-size:24px;transition:left 0.2s;left:10px}
+    .ytf{width:100%;aspect-ratio:16/9;border-radius:11px;border:1px solid var(--brd);background:#000}
     .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+    .cal-h{text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
+    .cal-c{background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:7px;min-height:60px;cursor:pointer}
+    .cal-c.today{border:2px solid var(--acc);background:var(--accs)}.cal-c.empty{background:transparent;border-color:transparent}
+    .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;max-height:340px;overflow-y:auto;margin-top:10px}
+    .ditem{background:var(--bg);border:1px solid var(--brd);border-radius:7px;padding:7px 9px;display:flex;justify-content:space-between;font-size:13.5px}
+    .sstrip{min-height:40px;background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:5px 9px;margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .pill{background:var(--card);border:1px solid var(--brd);padding:3px 10px;border-radius:999px;font-size:13px;cursor:pointer}.pill.active{background:var(--acc);color:#fff;font-weight:700}
+    .mut{font-size:12px;color:var(--mut)}
+    .hist-row{background:var(--bg);border:1px solid var(--brd);padding:7px 10px;border-radius:8px;display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px}
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">অ</div>
+    <div><h1>BanglaType Master 100+</h1><p>১০৫+ লেসন • ৬ গেম (১০০+ স্টেজ) • প্রো টাইপ টেস্ট • YouTube • বাংলা পঞ্জিকা</p></div>
+  </div>
+  <div class="row">
+    <span class="chip">📅 <span id="topDate"></span></span>
+    <span class="chip">📚 কোর্স: <b id="topDone">0/105</b></span>
+    <span class="chip">⭐ XP: <b id="topXp">0</b></span>
+    <span class="chip">⚡ সেরা: <b id="topWpm">0</b> WPM</span>
+    <button class="btn" id="sndBtn" onclick="toggleSound()">🔊 সাউন্ড: ON</button>
+    <select onchange="document.body.className=this.value==='dark'?'':'theme-'+this.value" style="width:auto;padding:4px 8px;font-size:12px;">
+      <option value="dark">🌑 ডার্ক</option><option value="midnight">🌌 মিডনাইট</option><option value="light">☀️ লাইট</option>
+    </select>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="nbtn active" onclick="goTab('course',this)">🎓 ১০৫+ কোর্স</button>
+  <button class="nbtn" onclick="goTab('typetest',this)">⏱️ টাইপ টেস্ট</button>
+  <button class="nbtn" onclick="goTab('games',this)">🎮 ৬ গেম (১০০+)</button>
+  <button class="nbtn" onclick="goTab('youtube',this)">▶️ YouTube স্টুডিও</button>
+  <button class="nbtn" onclick="goTab('banglish',this)">🔥 বাংলিশ ও AI</button>
+  <button class="nbtn" onclick="goTab('dict',this)">📚 শব্দভাণ্ডার</button>
+  <button class="nbtn" onclick="goTab('calendar',this)">📅 বাংলা পঞ্জিকা</button>
+</nav>
+
+<main class="wrap">
+  <!-- 1. 105+ LESSONS COURSE -->
+  <section id="v-course" class="view active card">
+    <div class="row between" style="margin-bottom:8px;">
+      <div><h2 style="margin:0;font-size:18px;">🎓 ১০৫ লেসনের সম্পূর্ণ বাংলা ও বাংলিশ কোর্স</h2><span class="mut">যেকোনো ইউনিট ও লেসন বেছে নিয়ে টাইপ করে Space চাপুন</span></div>
+      <div class="row"><span>⚡ <b id="cWpm" style="color:var(--acc)">0</b> WPM</span><span>🎯 <b id="cAcc" style="color:var(--acc)">100</b>%</span></div>
+    </div>
+    <div class="unit-bar" id="unitBar"></div>
+    <div class="ls-grid" id="lsGrid"></div>
+    <div class="row between"><b id="lsHead">লেসন ১</b><div class="row"><span class="chip">অগ্রগতি: <b id="cProg">0/0</b></span><button class="btn" onclick="startLesson(curLsId)">🔄 রিস্টার্ট</button><button class="btn pri" onclick="startLesson(Math.min(105,curLsId+1))">পরের লেসন ➔</button></div></div>
+    <div class="tbox" id="cTarget"></div>
+    <div class="row"><input type="text" id="cIn" placeholder="বাংলিশে লিখে Space চাপুন..." style="flex:1;" autocomplete="off" /><span class="chip" id="cPrev" style="padding:10px 15px;font-size:16px;">প্রিভিউ</span></div>
+    <div id="cMsg" class="mut" style="margin-top:8px;color:var(--acc);font-weight:700;"></div>
+  </section>
+
+  <!-- 2. PRO TYPE TEST -->
+  <section id="v-typetest" class="view">
+    <div class="grid2">
+      <div class="card">
+        <div class="row between">
+          <div><h2 style="margin:0;font-size:18px;">⏱️ প্রো বাংলা টাইপিং টেস্ট</h2><span class="mut">প্রথম অক্ষর চাপলেই টাইমার চালু হবে</span></div>
+          <div class="row">
+            <select id="ttMode" onchange="initTypeTest(ttDur)" style="width:auto;padding:6px 10px;font-size:13px;">
+              <option value="para">📄 অনুচ্ছেদ মোড</option>
+              <option value="words">🔤 র‍্যান্ডম শব্দ</option>
+              <option value="conj">🧩 যুক্তবর্ণ টেস্ট</option>
+              <option value="banglish">🔥 বাংলিশ ফাস্ট</option>
+            </select>
+            <button class="btn" onclick="initTypeTest(15)">15s</button>
+            <button class="btn" onclick="initTypeTest(30)">30s</button>
+            <button class="btn pri" onclick="initTypeTest(60)">60s</button>
+            <button class="btn" onclick="initTypeTest(120)">120s</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <span class="chip">⏳ <b id="ttLeft">60</b>s</span>
+          <span class="chip">⚡ <b id="ttWpm">0</b> WPM</span>
+          <span class="chip">🎯 <b id="ttAcc">100</b>%</span>
+          <span class="chip">✅ সঠিক: <b id="ttOk">0</b></span>
+          <span class="chip">❌ ভুল: <b id="ttErr">0</b></span>
+          <button class="btn" onclick="initTypeTest(ttDur)">🔄 নতুন</button>
+        </div>
+        <div class="tbox" id="ttTarget"></div>
+        <div class="row"><input type="text" id="ttIn" placeholder="টাইপ শুরু করুন..." style="flex:1;" autocomplete="off" /><span class="chip" id="ttPrev" style="padding:10px 15px;font-size:16px;">প্রিভিউ</span></div>
+        <div id="ttRes" style="margin-top:10px;font-weight:700;color:var(--acc);"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">📊 সাম্প্রতিক টাইপ টেস্ট হিস্ট্রি</h3>
+        <div id="ttHist"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 6 GAMES (100+ STAGES) -->
+  <section id="v-games" class="view">
+    <div class="gtabs">
+      <div class="gcard active" onclick="openGame('rocket',this)">🚀 <b>রকেট রেস</b><div class="mut">১০০+ বট স্টেজ</div></div>
+      <div class="gcard" onclick="openGame('rain',this)">🌧️ <b>ওয়ার্ড রেইন</b><div class="mut">১০০+ ওয়েভ</div></div>
+      <div class="gcard" onclick="openGame('balloon',this)">🎈 <b>বেলুন পপ</b><div class="mut">১০০+ লেভেল</div></div>
+      <div class="gcard" onclick="openGame('space',this)">👾 <b>স্পেস ডিফেন্স</b><div class="mut">এলিয়েন শুটার</div></div>
+      <div class="gcard" onclick="openGame('blitz',this)">⚡ <b>কম্বো ব্লিটজ</b><div class="mut">ফাস্ট কম্বো</div></div>
+      <div class="gcard" onclick="openGame('memory',this)">🧠 <b>ফ্ল্যাশ মেমোরি</b><div class="mut">দেখে মনে রাখা</div></div>
+    </div>
+
+    <!-- G1: ROCKET -->
+    <div id="gp-rocket" class="gpane active card">
+      <div class="row between">
+        <div><b>🚀 রকেট রেস — স্টেজ <span id="rkStage">1</span>/100</b></div>
+        <div class="row"><input type="number" id="rkStageSet" min="1" max="100" value="1" style="width:75px;padding:5px;" /><button class="btn pri" onclick="startRocket()">▶ শুরু</button></div>
+      </div>
+      <div class="track">
+        <div class="lane"><span class="mut">আপনি</span><span class="racer" id="myRk">🚀</span><span style="position:absolute;right:12px;">🏁</span></div>
+        <div class="lane"><span class="mut">বট</span><span class="racer" id="botRk">🤖</span><span style="position:absolute;right:12px;">🏁</span></div>
+      </div>
+      <div class="tbox" id="rkTarget" style="justify-content:center;font-size:26px;">শুরু চাপুন</div>
+      <input type="text" id="rkIn" placeholder="বাংলিশ লিখে Space চাপুন..." autocomplete="off" />
+      <div id="rkMsg" style="margin-top:6px;font-weight:700;color:var(--acc);"></div>
+    </div>
+
+    <!-- G2: RAIN -->
+    <div id="gp-rain" class="gpane card">
+      <div class="row between"><b>🌧️ ওয়ার্ড রেইন — ওয়েভ <span id="rnWave">1</span>/100</b><div class="row"><span class="chip">❤️ <b id="rnLiv">3</b></span><span class="chip">🎯 <b id="rnSc">0</b></span><button class="btn pri" onclick="startRain()">▶ শুরু</button></div></div>
+      <div class="abox" id="rnBox"></div>
+      <input type="text" id="rnIn" placeholder="পড়ন্ত শব্দের বাংলিশ লিখুন..." autocomplete="off" />
+    </div>
+
+    <!-- G3: BALLOON -->
+    <div id="gp-balloon" class="gpane card">
+      <div class="row between"><b>🎈 বেলুন পপ — লেভেল <span id="blLvl">1</span>/100</b><div class="row"><span class="chip">🎈 <b id="blSc">0</b></span><button class="btn pri" onclick="startBal()">▶ শুরু</button></div></div>
+      <div class="abox" id="blBox"></div>
+      <input type="text" id="blIn" placeholder="বেলুনের শব্দ লিখুন..." autocomplete="off" />
+    </div>
+
+    <!-- G4: SPACE DEFENSE -->
+    <div id="gp-space" class="gpane card">
+      <div class="row between"><b>👾 স্পেস ডিফেন্স (বাম থেকে ডানে আসা এলিয়েন ধ্বংস করুন)</b><div class="row"><span class="chip">🛡️ <b id="spHp">3</b></span><span class="chip">💥 <b id="spSc">0</b></span><button class="btn pri" onclick="startSpace()">▶ শুরু</button></div></div>
+      <div class="abox" id="spBox"></div>
+      <input type="text" id="spIn" placeholder="এলিয়েনের শব্দ টাইপ করে লেজার মারুন..." autocomplete="off" />
+    </div>
+
+    <!-- G5: BLITZ -->
+    <div id="gp-blitz" class="gpane card">
+      <div class="row between"><b>⚡ কম্বো ব্লিটজ</b><div class="row"><span class="chip">🔥 <b id="bzCmb">0x</b></span><span class="chip">⭐ <b id="bzSc">0</b></span><button class="btn pri" onclick="startBlitz()">▶ শুরু</button></div></div>
+      <div style="text-align:center;padding:24px;background:var(--bg);border-radius:11px;margin:10px 0;"><div id="bzWord" style="font-size:42px;font-weight:700;color:#6ee7b7;">শুরু করুন</div><div id="bzHint" class="mut"></div><div style="height:7px;background:var(--card);border-radius:9px;margin-top:12px;"><div id="bzBar" style="height:100%;width:100%;background:var(--amb);"></div></div></div>
+      <input type="text" id="bzIn" placeholder="দ্রুত টাইপ করুন..." autocomplete="off" />
+    </div>
+
+    <!-- G6: MEMORY -->
+    <div id="gp-memory" class="gpane card">
+      <div class="row between"><b>🧠 ফ্ল্যাশ মেমোরি টাইপ</b><div class="row"><span class="chip">⭐ <b id="memSc">0</b></span><button class="btn pri" onclick="nextMem()">▶ নতুন শব্দ</button></div></div>
+      <div style="text-align:center;padding:26px;background:var(--bg);border-radius:11px;margin:10px 0;"><div id="memWord" style="font-size:40px;font-weight:700;color:#fde68a;">শুরু করুন</div><div class="mut">শব্দটি ২ সেকেন্ড দেখে মনে রেখে নিচে লিখুন ও Space চাপুন!</div></div>
+      <input type="text" id="memIn" placeholder="মনে রেখে বাংলিশ লিখুন..." autocomplete="off" />
+      <div id="memMsg" class="mut" style="margin-top:6px;color:var(--acc);"></div>
+    </div>
+  </section>
+
+  <!-- 4. YOUTUBE STUDIO -->
+  <section id="v-youtube" class="view">
+    <div class="grid2">
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:18px;">▶️ YouTube ভিডিও ও নোট স্টুডিও</h2>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="ytUrl" placeholder="YouTube লিংক পেস্ট করুন..." style="flex:1;" />
+          <button class="btn pri" onclick="loadYt()">▶ প্লে</button>
+          <button class="btn" onclick="openYtExt()">↗️ YouTube</button>
+        </div>
+        <iframe id="ytFr" class="ytf" allowfullscreen src="about:blank"></iframe>
+        <div class="row" style="margin-top:8px;">
+          <input type="text" id="ytTitle" placeholder="ভিডিওর নাম লিখে সেভ করুন..." style="flex:1;" />
+          <button class="btn ai" onclick="saveYt()">💾 সেভ</button>
+        </div>
+        <div id="ytList" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;">📝 লাইভ বাংলা নোটপ্যাড</h3>
+        <textarea id="ytNote" style="height:290px;" placeholder="ভিডিও দেখে বাংলিশে নোট করুন (Space = বাংলা)..."></textarea>
+        <button class="btn pri" style="margin-top:8px;width:100%;justify-content:center;" onclick="navigator.clipboard.writeText(document.getElementById('ytNote').value)">📋 নোট কপি করুন</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BANGLISH & AI -->
+  <section id="v-banglish" class="view">
+    <div class="split2">
+      <div class="card">
+        <div class="row between" style="margin-bottom:8px;"><h3 style="margin:0;">🔥 লাইভ বাংলিশ ↔ বাংলা</h3><button class="btn ai" id="spDir" onclick="flipDir()">বাংলিশ → বাংলা</button></div>
+        <textarea id="spInBox" style="height:150px;" placeholder="বাংলিশ লিখুন (ass kmn aso? alh vlo asi)..."></textarea>
+        <textarea id="spOutBox" style="height:150px;margin-top:8px;color:#6ee7b7;" readonly placeholder="লাইভ ফলাফল..."></textarea>
+      </div>
+      <div class="card">
+        <div class="row between" style="margin-bottom:8px;"><h3 style="margin:0;">✍️ স্মার্ট AI রাইটার</h3><div class="row"><button class="btn pri" onclick="polishEd()">✨ AI শুদ্ধি</button><button class="btn" onclick="expDoc()">📄 Word</button></div></div>
+        <div class="sstrip" id="sStrip"><span class="mut">সাজেশন...</span></div>
+        <textarea id="ed" style="height:245px;" placeholder="বাংলিশ লিখে Space চাপুন..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 1000+ WORD BANK -->
+  <section id="v-dict" class="view card">
+    <div class="row between"><h2 style="margin:0;font-size:18px;">📚 ১,০০০+ বাংলা ও বাংলিশ শব্দভাণ্ডার</h2><input type="text" id="dSearch" placeholder="খুঁজুন..." oninput="renderDict()" style="width:240px;" /></div>
+    <div class="mut" id="dCap" style="margin-top:4px;"></div>
+    <div class="dgrid" id="dGrid"></div>
+  </section>
+
+  <!-- 7. BANGLA CALENDAR -->
+  <section id="v-calendar" class="view">
+    <div class="grid2">
+      <div class="card">
+        <div class="row between"><div><h2 id="calT" style="margin:0;font-size:18px;">বাংলা পঞ্জিকা</h2><span id="calS" class="mut"></span></div><div class="row"><button class="btn" onclick="shM(-1)">◀</button><button class="btn pri" onclick="rstCal()">আজ</button><button class="btn" onclick="shM(1)">▶</button></div></div>
+        <div class="cal-grid" id="calG"></div>
+      </div>
+      <div class="card"><h3 style="margin:0 0 8px;">🔍 তারিখ রূপান্তর</h3><input type="date" id="dPick" onchange="pickD()" /><div id="dBox" style="margin-top:12px;padding:14px;border-radius:10px;background:var(--accs);border:1px solid var(--acc);"></div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // === ১. সাউন্ড ও বাংলা পঞ্জিকা ===
+  let snd = true, actx = null;
+  function playS(f=540, d=0.04, t="triangle"){ if(!snd)return; try{ if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.type=t;o.frequency.value=f;g.gain.setValueAtTime(0.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d); }catch{} }
+  function toggleSound(){ snd=!snd; document.getElementById("sndBtn").textContent=snd?"🔊 সাউন্ড: ON":"🔇 সাউন্ড: OFF"; }
+
+  const BN_D={'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+  const toBn=s=>String(s).replace(/[0-9]/g,d=>BN_D[d]);
+  const BM=[["বৈশাখ",4,14,"গ্রীষ্ম"],["জ্যৈষ্ঠ",5,15,"গ্রীষ্ম"],["আষাঢ়",6,15,"বর্ষা"],["শ্রাবণ",7,16,"বর্ষা"],["ভাদ্র",8,16,"শরৎ"],["আশ্বিন",9,16,"শরৎ"],["কার্তিক",10,17,"হেমন্ত"],["অগ্রহায়ণ",11,16,"হেমন্ত"],["পৌষ",12,16,"শীত"],["মাঘ",1,15,"শীত"],["ফাল্গুন",2,14,"বসন্ত"],["চৈত্র",3,15,"বসন্ত"]];
+  const EN_M=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  const WDAYS=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+  function getBnDate(d){
+    const gy=d.getFullYear(),gm=d.getMonth()+1,gd=d.getDate(),t=Date.UTC(gy,gm-1,gd),a=gm>4||(gm===4&&gd>=14),by=a?gy-593:gy-594,sgy=a?gy:gy-1;
+    let c=BM[0],su=0; for(const m of BM){const u=Date.UTC(m[1]>=4?sgy:sgy+1,m[1]-1,m[2]); if(t>=u){c=m;su=u;}}
+    return {day:Math.round((t-su)/86400000)+1, month:c[0], year:by, season:c[3], wday:WDAYS[d.getDay()], full:`${toBn(Math.round((t-su)/86400000)+1)} ${c[0]}, ${toBn(by)} বঙ্গাব্দ`};
+  }
+
+  // === ২. বাংলা-বাংলিশ ইঞ্জিন (১০০০+ শব্দ ক্ষমতা) ===
+  const ROOTS={
+    "kmn":"কেমন","vlo":"ভালো","valo":"ভালো","bhalo":"ভালো","bholo":"ভালো","onk":"অনেক","onek":"অনেক","ekdm":"একদম","thk":"ঠিক","thik":"ঠিক",
+    "ass":"আসসালামু আলাইকুম","wlk":"ওয়ালাইকুম আসসালাম","alh":"আলহামদুলিল্লাহ","insh":"ইনশাআল্লাহ","gm":"শুভ সকাল","gn":"শুভ রাত্রি","ty":"ধন্যবাদ",
+    "ami":"আমি","amra":"আমরা","amar":"আমার","amader":"আমাদের","tumi":"তুমি","tomar":"তোমার","tomader":"তোমাদের","apni":"আপনি","apnar":"আপনার",
+    "se":"সে","she":"সে","tar":"তার","tara":"তারা","ki":"কি","kee":"কী","keno":"কেন","kemon":"কেমন","kothay":"কোথায়","kokhon":"কখন","koto":"কত",
+    "ei":"এই","eita":"এইটা","eta":"এটা","oi":"ওই","ekta":"একটা","kisu":"কিছু","kiso":"কিছু","kichu":"কিছু","shob":"সব","sob":"সব","shobai":"সবাই",
+    "ebong":"এবং","ar":"আর","kintu":"কিন্তু","jodi":"যদি","tahole":"তাহলে","karon":"কারণ","na":"না","nai":"নাই","nei":"নেই","ha":"হ্যাঁ","ji":"জি",
+    "theke":"থেকে","thkah":"থেকে","bangla":"বাংলা","bangladesh":"বাংলাদেশ","desh":"দেশ","dhaka":"ঢাকা","gram":"গ্রাম","shohor":"শহর","nodi":"নদী",
+    "akash":"আকাশ","batash":"বাতাস","surjo":"সূর্য","chand":"চাঁদ","brishti":"বৃষ্টি","phul":"ফুল","ful":"ফুল","pakhi":"পাখি","alo":"আলো",
+    "manush":"মানুষ","baba":"বাবা","ma":"মা","bhai":"ভাই","bon":"বোন","bondhu":"বন্ধু","shikkhok":"শিক্ষক","chatro":"ছাত্র","bari":"বাড়ি","ghor":"ঘর",
+    "boi":"বই","kolom":"কলম","pani":"পানি","bhat":"ভাত","cha":"চা","taka":"টাকা","computer":"কম্পিউটার","laptop":"ল্যাপটপ","mobile":"মোবাইল",
+    "internet":"ইন্টারনেট","software":"সফটওয়্যার","keyboard":"কিবোর্ড","office":"অফিস","kaj":"কাজ","email":"ইমেইল","abedon":"আবেদন","chuti":"ছুটি",
+    "sir":"স্যার","dhonnobad":"ধন্যবাদ","assalamu":"আসসালামু","alaikum":"আলাইকুম","doya":"দয়া","shomossha":"সমস্যা","somadhan":"সমাধান",
+    "sundor":"সুন্দর","khub":"খুব","notun":"নতুন","shohoj":"সহজ","kothin":"কঠিন","druto":"দ্রুত","vul":"ভুল","prothom":"প্রথম","swadhin":"স্বাধীন",
+    "kshomota":"ক্ষমতা","biggan":"বিজ্ঞান","shobdo":"শব্দ","shikkha":"শিক্ষা","jibon":"জীবন","bhasha":"ভাষা","dhormo":"ধর্ম","kormo":"কর্ম",
+    "bortoman":"বর্তমান","nirbachon":"নির্বাচন","poriborton":"পরিবর্তন","prithibi":"পৃথিবী","priyo":"প্রিয়","aj":"আজ","ajke":"আজকে","kal":"কাল",
+    "ekhon":"এখন","shomoy":"সময়","somoy":"সময়","din":"দিন","rat":"রাত","ek":"এক","dui":"দুই","tin":"তিন","char":"চার","pach":"পাঁচ","dosh":"দশ",
+    "shonibar":"শনিবার","robibar":"রবিবার","sombar":"সোমবার","mongolbar":"মঙ্গলবার","budhbar":"বুধবার","brihospotibar":"বৃহস্পতিবার","shukrobar":"শুক্রবার",
+    "boishakh":"বৈশাখ","joishtho":"জ্যৈষ্ঠ","asharh":"আষাঢ়","srabon":"শ্রাবণ","bhadro":"ভাদ্র","ashwin":"আশ্বিন","kartik":"কার্তিক",
+    "ogrohayon":"অগ্রহায়ণ","poush":"পৌষ","magh":"মাঘ","falgun":"ফাল্গুন","choitro":"চৈত্র","hoi":"হয়","hoy":"হয়","hobe":"হবে","hoyeche":"হয়েছে",
+    "achi":"আছি","asi":"আছি","ache":"আছে","achen":"আছেন","jabo":"যাব","jay":"যায়","parben":"পারবেন","rocket":"রকেট","balloon":"বেলুন","game":"গেম"
+  };
+  const V_ST={"kor":"কর","dekh":"দেখ","bol":"বল","lekh":"লেখ","likh":"লিখ","por":"পড়","jan":"জান","bujh":"বুঝ","par":"পার","thak":"থাক","bhab":"ভাব","shun":"শুন","ash":"আস","as":"আস","khel":"খেল","chol":"চল","shikh":"শিখ","lag":"লাগ","kha":"খা","cha":"চা","patha":"পাঠা"};
+  const V_EN=[["echen","েছেন"],["echi","েছি"],["eche","েছে"],["chen","ছেন"],["chi","ছি"],["che","ছে"],["ben","বেন"],["bo","ব"],["lam","লাম"],["lo","ল"],["te","তে"],["en","েন"],["un","ুন"],["i","ি"],["o","ো"],["e","ে"]];
+  const N_SF=[["gulo",()=>"গুলো"],["der",()=>"দের"],["ke",()=>"কে"],["te",()=>"তে"],["ti",()=>"টি"],["ta",()=>"টা"],["er",r=>/[ািীুূৃেৈোৌয়]$/.test(r)?"র":"ের"],["y",()=>"য়"],["e",r=>/[ািীুূৃেৈোৌয়]$/.test(r)?"তে":"ে"]];
+  function morph(low){for(const[e,b]of V_EN)if(low.length>e.length+1&&low.endsWith(e)){const s=low.slice(0,-e.length);if(V_ST[s])return V_ST[s]+b;} for(const[s,f]of N_SF)if(low.length>s.length+1&&low.endsWith(s)){const r=low.slice(0,-s.length);if(ROOTS[r])return ROOTS[r]+f(ROOTS[r]);} return null;}
+  const sk=s=>s.toLowerCase().replace(/bh/g,"v").replace(/ph/g,"f").replace(/sh/g,"s").replace(/kh/g,"k").replace(/gh/g,"g").replace(/th/g,"t").replace(/dh/g,"d").replace(/oo/g,"u").replace(/ee/g,"i").replace(/(.)\1+/g,"$1");
+  const SKM={}; for(const[k,v]of Object.entries(ROOTS)){const s=sk(k);if(!SKM[s])SKM[s]=v;}
+  const RULES=[["ksh","ক্ষ","c"],["kkh","ক্ষ","c"],["ngk","ঙ্ক","c"],["ngg","ঙ্গ","c"],["ndh","ন্ধ","c"],["nth","ন্থ","c"],["sth","স্থ","c"],["shr","শ্র","c"],["rm","র্ম","c"],["rn","র্ণ","c"],["rt","র্ত","c"],["rb","র্ব","c"],["chh","ছ","c"],["ch","চ","c"],["nd","ন্দ","c"],["nt","ন্ত","c"],["st","স্ত","c"],["kt","ক্ত","c"],["pr","প্র","c"],["tr","ত্র","c"],["kr","ক্র","c"],["gr","গ্র","c"],["br","ব্র","c"],["sm","স্ম","c"],["sw","স্ব","c"],["ng","ং","c"],["kh","খ","c"],["gh","ঘ","c"],["jh","ঝ","c"],["Th","ঠ","c"],["Dh","ঢ","c"],["th","থ","c"],["dh","ধ","c"],["ph","ফ","c"],["bh","ভ","c"],["sh","শ","c"],["ee","ঈ","v","ী"],["ii","ঈ","v","ী"],["oo","ঊ","v","ূ"],["uu","ঊ","v","ূ"],["oi","ঐ","v","ৈ"],["ou","ঔ","v","ৌ"],["ri","ঋ","v","ৃ"],["a","আ","v","া"],["i","ই","v","ি"],["u","উ","v","ু"],["e","এ","v","ে"],["o","অ","o",""],["T","ট","c"],["D","ড","c"],["N","ণ","c"],["S","ষ","c"],["R","ড়","c"],["k","ক","c"],["g","গ","c"],["c","ক","c"],["j","জ","c"],["z","জ","c"],["t","ত","c"],["d","দ","c"],["n","ন","c"],["p","প","c"],["f","ফ","c"],["b","ব","c"],["v","ভ","c"],["m","ম","c"],["r","র","c"],["l","ল","c"],["s","স","c"],["h","হ","c"],["w","ও","c"],["y","য়","y"]];
+  function phon(w,ok=false){let out="",i=0,pc=false;while(i<w.length){if(BN_D[w[i]]){out+=BN_D[w[i]];pc=false;i++;continue;}let m=null;for(const r of RULES)if(w.startsWith(r[0],i)){m=r;break;}if(!m){out+=w[i];pc=false;i++;continue;}if(m[2]==="v"){out+=pc?m[3]:m[1];pc=false;}else if(m[2]==="o"){out+=pc?(ok?"ো":""):(ok?"ও":"অ");pc=false;}else if(m[2]==="y"){out+=i===0?"য":(pc?"্য":"য়");pc=true;}else{out+=m[1];pc=true;}i+=m[0].length;}return out;}
+  function getCands(raw){const l=raw.toLowerCase(),a=[];const add=x=>{if(x&&!a.includes(x))a.push(x);};if(ROOTS[l])add(ROOTS[l]);const mr=morph(l);if(mr)add(mr);if(SKM[sk(l)])add(SKM[sk(l)]);add(phon(raw,false));add(phon(raw,true));add(raw);return a.slice(0,4);}
+  const decStr=s=>s.replace(/[a-zA-Z0-9]+/g,w=>getCands(w)[0]);
+  const B2E={"অ":"o","আ":"a","ই":"i","ঈ":"ee","উ":"u","ঊ":"oo","ঋ":"ri","এ":"e","ঐ":"oi","ও":"o","ঔ":"ou","া":"a","ি":"i","ী":"ee","ু":"u","ূ":"oo","ৃ":"ri","ে":"e","ৈ":"oi","ো":"o","ৌ":"ou","ক":"k","খ":"kh","গ":"g","ঘ":"gh","ঙ":"ng","চ":"ch","ছ":"chh","জ":"j","ঝ":"jh","ঞ":"n","ট":"t","ঠ":"th","ড":"d","ঢ":"dh","ণ":"n","ত":"t","থ":"th","দ":"d","ধ":"dh","ন":"n","প":"p","ফ":"ph","ব":"b","ভ":"bh","ম":"m","য":"j","র":"r","ল":"l","শ":"sh","ষ":"sh","স":"s","হ":"h","ড়":"r","য়":"y","ং":"ng"};
+  function bn2en(t){let r="";for(let i=0;i<t.length;i++){const c=t[i],n=t[i+1]||"";if(c==="্")continue;r+=B2E[c]||c;if(/[\u0995-\u09B9]/.test(c)&&/[\u0995-\u09B9]/.test(n))r+="o";}return r;}
+
+  const ld=(k,f)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):f;}catch{return f;}};
+  const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+  let st = ld("btm_st",{xp:0,wpm:0,done:[],hist:[]});
+  function addXP(p,w=0){st.xp+=p;if(w>st.wpm)st.wpm=w;sv("btm_st",st);updHead();}
+  function updHead(){document.getElementById("topXp").textContent=st.xp;document.getElementById("topWpm").textContent=st.wpm;document.getElementById("topDone").textContent=`${st.done.length}/105`;}
+
+  // === ৩. ১০৫+ লেসন কোর্স জেনারেটর ===
+  const UNITS=[
+    {n:"ইউনিট ১: বর্ণমালা",pool:["অ","আ","ই","ঈ","উ","ঊ","এ","ঐ","ও","ঔ","ক","খ","গ","ঘ","চ","ছ","জ","ট","ত","দ","ন","প","ব","ভ","ম","র","ল","শ","স","হ"]},
+    {n:"ইউনিট ২: সহজ শব্দ",pool:["আমি","তুমি","সে","আমরা","তোমরা","আপনি","ভালো","আছি","কেমন","আছেন","আমার","দেশ","নাম","কি","না","হ্যাঁ","সব","সবাই","অনেক","খুব"]},
+    {n:"ইউনিট ৩: প্রকৃতি",pool:["নদী","ফুল","আকাশ","পাখি","চাঁদ","সূর্য","বৃষ্টি","বাতাস","গাছ","পাতা","মাটি","গ্রাম","শহর","আলো","সাগর","পাহাড়","মেঘ","রোদ","জল","ফল"]},
+    {n:"ইউনিট ৪: যুক্তবর্ণ",pool:["বাংলাদেশ","সুন্দর","প্রথম","স্বাধীন","বিজ্ঞান","শব্দ","বন্ধু","শিক্ষা","ক্ষমতা","ধর্ম","কর্ম","বর্তমান","নির্বাচন","পরিবর্তন","পৃথিবী","সংবাদ"]},
+    {n:"ইউনিট ৫: সংখ্যা ও বার",pool:["এক","দুই","তিন","চার","পাঁচ","দশ","বিশ","শনিবার","রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","আজ","কাল","দিন","রাত"]},
+    {n:"ইউনিট ৬: বাংলা ১২ মাস",pool:["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র","সময়","বছর","মাস"]},
+    {n:"ইউনিট ৭: ক্রিয়া ও বিভক্তি",pool:["করছি","করেছেন","করব","দেখব","লিখেছি","পারবেন","পড়ছি","বললেন","দেশের","ঢাকায়","বাড়িতে","বন্ধুদের","মানুষকে","বইটি","কাজের"]},
+    {n:"ইউনিট ৮: অফিস ও ইমেইল",pool:["আসসালামু","আলাইকুম","ধন্যবাদ","স্যার","দয়া","করে","ইমেইল","অফিস","আবেদন","ছুটি","কাজ","ফাইল","সমস্যা","সমাধান","দরকার","বেতন"]},
+    {n:"ইউনিট ৯: প্রযুক্তি ও বাংলিশ",pool:["কম্পিউটার","ল্যাপটপ","মোবাইল","ইন্টারনেট","সফটওয়্যার","কিবোর্ড","ভিডিও","ইউটিউব","গেম","রকেট","বেলুন","ফ্রি","লিংক","ওয়েবসাইট"]},
+    {n:"ইউনিট ১০: প্রো বাক্য",pool:["আমাদের","প্রিয়","দেশ","বাংলাদেশ","প্রকৃতির","সৌন্দর্যে","ভরপুর","সময়ের","কাজ","সময়ে","করতে","হবে","শিক্ষা","জীবনের","বড়","আলো"]}
+  ];
+  const LESSONS=[]; let lid=1;
+  UNITS.forEach((u,ui)=>{
+    const count = ui<5 ? 11 : 10; // মোট ১০৫ লেসন (৫*১১ + ৫*১০ = ১০৫)
+    for(let k=0;k<count;k++){
+      const ws=[]; for(let j=0;j<6;j++) ws.push(u.pool[(k*3+j)%u.pool.length]);
+      LESSONS.push({id:lid++, unit:ui, title:`লেসন ${lid-1}`, words:ws});
+    }
+  });
+
+  let curUnit=0, curLsId=1, cIdx=0, cSt=null, cAt=0, cEr=0;
+  function renderUnits(){
+    document.getElementById("unitBar").innerHTML=UNITS.map((u,i)=>`<button class="ubtn ${i===curUnit?'active':''}" onclick="curUnit=${i};renderUnits();renderLsGrid()">${u.n}</button>`).join("");
+  }
+  function renderLsGrid(){
+    const list=LESSONS.filter(l=>l.unit===curUnit);
+    document.getElementById("lsGrid").innerHTML=list.map(l=>`<div class="ls-card ${l.id===curLsId?'active':''} ${st.done.includes(l.id)?'done':''}" onclick="startLesson(${l.id})"><b>${l.title}</b><div class="mut">${l.words.slice(0,2).join(", ")}...</div></div>`).join("");
+  }
+  function startLesson(id){
+    const l=LESSONS.find(x=>x.id===id)||LESSONS[0]; curLsId=l.id; curUnit=l.unit; cIdx=0; cSt=null; cAt=0; cEr=0;
+    document.getElementById("lsHead").textContent=`${UNITS[l.unit].n} — ${l.title}`;
+    const inp=document.getElementById("cIn"); inp.value=""; inp.disabled=false;
+    document.getElementById("cMsg").textContent=""; document.getElementById("cWpm").textContent=0; document.getElementById("cAcc").textContent=100;
+    renderUnits(); renderLsGrid(); drawCourse(); inp.focus();
+  }
+  function drawCourse(){
+    const ws=LESSONS[curLsId-1].words;
+    document.getElementById("cTarget").innerHTML=ws.map((w,i)=>`<span class="tw ${i<cIdx?'done':(i===cIdx?'cur':'')}">${w}</span>`).join("");
+    document.getElementById("cProg").textContent=`${cIdx}/${ws.length}`;
+  }
+  document.getElementById("cIn").addEventListener("input",e=>{if(!cSt&&e.target.value)cSt=Date.now();document.getElementById("cPrev").textContent=e.target.value?getCands(e.target.value.trim())[0]:"প্রিভিউ";});
+  document.getElementById("cIn").addEventListener("keydown",e=>{
+    if(e.key===" "||e.key==="Enter"){
+      e.preventDefault(); const v=e.target.value.trim(), ws=LESSONS[curLsId-1].words; if(!v||cIdx>=ws.length)return; cAt++;
+      if(getCands(v).includes(ws[cIdx])){
+        playS(620,0.04); cIdx++; e.target.value="";
+        const wpm=Math.round(cIdx/Math.max(0.04,(Date.now()-cSt)/60000));
+        document.getElementById("cWpm").textContent=wpm; document.getElementById("cAcc").textContent=Math.max(0,Math.round(((cAt-cEr)/cAt)*100));
+        if(cIdx>=ws.length){e.target.disabled=true; if(!st.done.includes(curLsId))st.done.push(curLsId); addXP(20,wpm); renderLsGrid(); document.getElementById("cMsg").textContent=`🎉 ${LESSONS[curLsId-1].title} সম্পন্ন! (${wpm} WPM)`;}
+        drawCourse();
+      } else {cEr++; playS(240,0.08,"sawtooth"); document.getElementById("cMsg").textContent=`লিখেছেন "${getCands(v)[0]}" — লক্ষ্য "${ws[cIdx]}"`;}
+    }
+  });
+
+  // === ৪. প্রো টাইপ টেস্ট ===
+  const TT_PARAS=["আমাদের প্রিয় দেশ বাংলাদেশ প্রকৃতির অপার সৌন্দর্যে ভরপুর। নদী আকাশ ফুল পাখি এবং সবুজ গ্রাম সবার মন জয় করে নেয়।","বর্তমান যুগে কম্পিউটার ও ইন্টারনেট মানুষের জীবন অনেক সহজ করেছে। পিসিতে দ্রুত বাংলা টাইপ করতে পারলে অফিসের কাজ দ্রুত শেষ হয়।"];
+  let ttDur=60, ttLeft=60, ttInt=null, ttWs=[], ttI=0, ttOk=0, ttEr=0, ttOn=false;
+  function initTypeTest(s=60){
+    clearInterval(ttInt); ttDur=s; ttLeft=s; ttI=0; ttOk=0; ttEr=0; ttOn=false;
+    const m=document.getElementById("ttMode").value;
+    if(m==="para") ttWs=TT_PARAS[Math.floor(Math.random()*TT_PARAS.length)].split(" ");
+    else if(m==="conj") ttWs=Array.from({length:25},()=>UNITS[3].pool[Math.floor(Math.random()*UNITS[3].pool.length)]);
+    else ttWs=Array.from({length:30},()=>Object.values(ROOTS)[Math.floor(Math.random()*120)]);
+    document.getElementById("ttLeft").textContent=s; document.getElementById("ttWpm").textContent=0; document.getElementById("ttAcc").textContent=100;
+    document.getElementById("ttOk").textContent=0; document.getElementById("ttErr").textContent=0; document.getElementById("ttRes").textContent="";
+    const i=document.getElementById("ttIn"); i.value=""; i.disabled=false;
+    document.getElementById("ttTarget").innerHTML=ttWs.map((w,x)=>`<span class="tw ${x===0?'cur':''}">${w}</span>`).join("");
+  }
+  document.getElementById("ttIn").addEventListener("input",e=>{
+    if(!ttOn&&e.target.value){ttOn=true;ttInt=setInterval(()=>{ttLeft--;document.getElementById("ttLeft").textContent=ttLeft;document.getElementById("ttWpm").textContent=Math.round(ttOk/Math.max(0.05,(ttDur-ttLeft)/60));if(ttLeft<=0)endTT();},1000);}
+    document.getElementById("ttPrev").textContent=e.target.value?getCands(e.target.value.trim())[0]:"প্রিভিউ";
+  });
+  document.getElementById("ttIn").addEventListener("keydown",e=>{
+    if(e.key===" "||e.key==="Enter"){
+      e.preventDefault(); const v=e.target.value.trim(); if(!v||ttI>=ttWs.length)return;
+      const trg=ttWs[ttI].replace(/[।,]/g,"");
+      if(getCands(v).some(c=>c===trg)){ttOk++;playS(600,0.03);}else{ttEr++;playS(220,0.06,"sawtooth");}
+      document.getElementById("ttOk").textContent=ttOk; document.getElementById("ttErr").textContent=ttEr;
+      document.getElementById("ttAcc").textContent=Math.round((ttOk/(ttOk+ttEr))*100);
+      ttI++; e.target.value="";
+      document.getElementById("ttTarget").innerHTML=ttWs.map((w,x)=>`<span class="tw ${x<ttI?'done':(x===ttI?'cur':'')}">${w}</span>`).join("");
+      if(ttI>=ttWs.length)endTT();
+    }
+  });
+  function endTT(){
+    clearInterval(ttInt); ttOn=false; document.getElementById("ttIn").disabled=true;
+    const wpm=Math.round(ttOk/Math.max(0.05,(ttDur-ttLeft)/60)), acc=ttOk+ttEr?Math.round((ttOk/(ttOk+ttEr))*100):100;
+    st.hist.unshift({wpm,acc,sec:ttDur,dt:getBnDate(new Date()).full}); st.hist=st.hist.slice(0,10);
+    addXP(ttOk*2,wpm); renderTTHist();
+    document.getElementById("ttRes").textContent=`🏁 টেস্ট শেষ! স্পিড: ${wpm} WPM | নির্ভুলতা: ${acc}%`;
+  }
+  function renderTTHist(){
+    document.getElementById("ttHist").innerHTML=st.hist.length?st.hist.map(h=>`<div class="hist-row"><b>${h.wpm} WPM (${h.acc}%)</b><span class="mut">${h.sec}s</span></div>`).join(""):`<div class="mut">এখনো কোনো টেস্ট দেননি।</div>`;
+  }
+
+  // === ৫. ৬টি গেম (১০০+ স্টেজ) ===
+  const GW=[{bn:"আমি",h:"ami"},{bn:"বাংলা",h:"bangla"},{bn:"দেশ",h:"desh"},{bn:"ফুল",h:"phul"},{bn:"নদী",h:"nodi"},{bn:"আকাশ",h:"akash"},{bn:"সময়",h:"shomoy"},{bn:"বন্ধু",h:"bondhu"},{bn:"আলো",h:"alo"},{bn:"কাজ",h:"kaj"},{bn:"রকেট",h:"rocket"},{bn:"বিজ্ঞান",h:"biggan"}];
+  let gInts=[]; function stopGames(){gInts.forEach(clearInterval);gInts=[];}
+  function openGame(id,c){stopGames();document.querySelectorAll(".gpane").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".gcard").forEach(x=>x.classList.remove("active"));document.getElementById("gp-"+id).classList.add("active");c.classList.add("active");}
+
+  // G1: Rocket 100 stages
+  let rkStg=1, rkWs=[], rkI=0, rkBot=2, rkOn=false;
+  function startRocket(){
+    stopGames(); rkStg=Math.min(100,Math.max(1,Number(document.getElementById("rkStageSet").value)||1));
+    document.getElementById("rkStage").textContent=rkStg; rkWs=Array.from({length:10},()=>GW[Math.floor(Math.random()*GW.length)]);
+    rkI=0; rkBot=2; rkOn=true; document.getElementById("myRk").style.left="2%"; document.getElementById("botRk").style.left="2%";
+    document.getElementById("rkMsg").textContent=""; document.getElementById("rkTarget").innerHTML=`${rkWs[0].bn} <small style="color:#fde68a;font-size:15px;">(${rkWs[0].h})</small>`;
+    const i=document.getElementById("rkIn"); i.value=""; i.focus();
+    const stepMs = Math.max(250, 1300 - rkStg*10);
+    gInts.push(setInterval(()=>{rkBot+=3.5;document.getElementById("botRk").style.left=Math.min(88,rkBot)+"%";if(rkBot>=88){rkOn=false;stopGames();document.getElementById("rkMsg").textContent="🤖 বট জিতেছে!";}},stepMs));
+  }
+  document.getElementById("rkIn").addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&rkOn){e.preventDefault();if(getCands(e.target.value.trim()).includes(rkWs[rkI].bn)){playS(700,0.05);rkI++;e.target.value="";document.getElementById("myRk").style.left=Math.min(88,2+rkI*8.6)+"%";if(rkI>=rkWs.length){rkOn=false;stopGames();addXP(25);document.getElementById("rkStageSet").value=Math.min(100,rkStg+1);document.getElementById("rkMsg").textContent=`🏆 স্টেজ ${rkStg} জয়! (+25 XP)`;}else document.getElementById("rkTarget").innerHTML=`${rkWs[rkI].bn} <small style="color:#fde68a;font-size:15px;">(${rkWs[rkI].h})</small>`;}}});
+
+  // G2: Rain
+  let rnIt=[], rnLiv=3, rnSc=0;
+  function startRain(){
+    stopGames(); rnIt=[]; rnLiv=3; rnSc=0; document.getElementById("rnBox").innerHTML="";
+    document.getElementById("rnLiv").textContent=3; document.getElementById("rnSc").textContent=0; document.getElementById("rnIn").value=""; document.getElementById("rnIn").focus();
+    const sp=()=>{const b=document.getElementById("rnBox"),p=GW[Math.floor(Math.random()*GW.length)],el=document.createElement("div");el.className="fword";el.innerHTML=`${p.bn}<small>${p.h}</small>`;el.style.left=(10+Math.random()*Math.max(80,b.clientWidth-130))+"px";el.style.top="0px";b.appendChild(el);rnIt.push({bn:p.bn,y:0,el});};
+    sp(); gInts.push(setInterval(sp,2100));
+    gInts.push(setInterval(()=>{for(let i=rnIt.length-1;i>=0;i--){rnIt[i].y+=1.5+rnSc*0.015;rnIt[i].el.style.top=rnIt[i].y+"px";if(rnIt[i].y>=260){rnIt[i].el.remove();rnIt.splice(i,1);rnLiv--;document.getElementById("rnLiv").textContent=rnLiv;if(rnLiv<=0){stopGames();alert("গেম ওভার! স্কোর: "+rnSc);break;}}}},55));
+  }
+  document.getElementById("rnIn").addEventListener("input",e=>{const c=getCands(e.target.value.trim()),h=rnIt.findIndex(x=>c.includes(x.bn));if(h!==-1){playS(760,0.05);rnIt[h].el.remove();rnIt.splice(h,1);rnSc+=10;addXP(5);e.target.value="";document.getElementById("rnSc").textContent=rnSc;document.getElementById("rnWave").textContent=Math.min(100,Math.floor(rnSc/50)+1);}});
+
+  // G3: Balloon
+  let blIt=[], blSc=0; const BC=["#ef4444","#3b82f6","#10b981","#f59e0b","#8b5cf6"];
+  function startBal(){
+    stopGames(); blIt=[]; blSc=0; document.getElementById("blBox").innerHTML=""; document.getElementById("blSc").textContent=0; document.getElementById("blIn").focus();
+    const sp=()=>{const b=document.getElementById("blBox"),p=GW[Math.floor(Math.random()*GW.length)],el=document.createElement("div");el.className="balloon";el.style.background=BC[Math.floor(Math.random()*BC.length)];el.innerHTML=`<span>${p.bn}</span><small style="font-size:11px;">${p.h}</small>`;el.style.left=(10+Math.random()*Math.max(80,b.clientWidth-110))+"px";el.style.top="280px";b.appendChild(el);blIt.push({bn:p.bn,y:280,el});};
+    sp(); gInts.push(setInterval(sp,1900));
+    gInts.push(setInterval(()=>{for(let i=blIt.length-1;i>=0;i--){blIt[i].y-=1.5;blIt[i].el.style.top=blIt[i].y+"px";if(blIt[i].y<-100){blIt[i].el.remove();blIt.splice(i,1);}}},55));
+  }
+  document.getElementById("blIn").addEventListener("input",e=>{const c=getCands(e.target.value.trim()),h=blIt.findIndex(x=>c.includes(x.bn));if(h!==-1){playS(820,0.05);blIt[h].el.remove();blIt.splice(h,1);blSc+=15;addXP(6);e.target.value="";document.getElementById("blSc").textContent=blSc;document.getElementById("blLvl").textContent=Math.min(100,Math.floor(blSc/75)+1);}});
+
+  // G4: Space Defense
+  let spIt=[], spHp=3, spSc=0;
+  function startSpace(){
+    stopGames(); spIt=[]; spHp=3; spSc=0; document.getElementById("spBox").innerHTML="";
+    document.getElementById("spHp").textContent=3; document.getElementById("spSc").textContent=0; document.getElementById("spIn").focus();
+    const sp=()=>{const b=document.getElementById("spBox"),p=GW[Math.floor(Math.random()*GW.length)],el=document.createElement("div");el.className="fword";el.innerHTML=`👾 ${p.bn} <small>${p.h}</small>`;el.style.top=(15+Math.random()*220)+"px";el.style.left="0px";b.appendChild(el);spIt.push({bn:p.bn,x:0,el});};
+    sp(); gInts.push(setInterval(sp,2200));
+    gInts.push(setInterval(()=>{const maxX=document.getElementById("spBox").clientWidth-90;for(let i=spIt.length-1;i>=0;i--){spIt[i].x+=1.8;spIt[i].el.style.left=spIt[i].x+"px";if(spIt[i].x>=maxX){spIt[i].el.remove();spIt.splice(i,1);spHp--;document.getElementById("spHp").textContent=spHp;if(spHp<=0){stopGames();alert("বেস ধ্বংস! স্কোর: "+spSc);break;}}}},50));
+  }
+  document.getElementById("spIn").addEventListener("input",e=>{const c=getCands(e.target.value.trim()),h=spIt.findIndex(x=>c.includes(x.bn));if(h!==-1){playS(900,0.04);spIt[h].el.remove();spIt.splice(h,1);spSc+=10;addXP(5);e.target.value="";document.getElementById("spSc").textContent=spSc;}});
+
+  // G5: Blitz
+  let bzCur=null, bzCmb=0, bzSc=0, bzL=100;
+  function startBlitz(){stopGames();bzCmb=0;bzSc=0;document.getElementById("bzCmb").textContent="0x";document.getElementById("bzSc").textContent=0;nxBlitz();document.getElementById("bzIn").focus();}
+  function nxBlitz(){stopGames();bzL=100;bzCur=GW[Math.floor(Math.random()*GW.length)];document.getElementById("bzWord").textContent=bzCur.bn;document.getElementById("bzHint").textContent=bzCur.h;gInts.push(setInterval(()=>{bzL-=2;document.getElementById("bzBar").style.width=bzL+"%";if(bzL<=0){bzCmb=0;document.getElementById("bzCmb").textContent="0x";nxBlitz();}},100));}
+  document.getElementById("bzIn").addEventListener("input",e=>{if(bzCur&&getCands(e.target.value.trim()).includes(bzCur.bn)){playS(720,0.04);bzCmb++;bzSc+=10*bzCmb;addXP(5);e.target.value="";document.getElementById("bzCmb").textContent=bzCmb+"x";document.getElementById("bzSc").textContent=bzSc;nxBlitz();}});
+
+  // G6: Memory
+  let memCur=null, memSc=0;
+  function nextMem(){memCur=GW[Math.floor(Math.random()*GW.length)];const mw=document.getElementById("memWord");mw.textContent=memCur.bn;document.getElementById("memMsg").textContent="";document.getElementById("memIn").value="";document.getElementById("memIn").focus();setTimeout(()=>{if(memCur)mw.textContent="❓ মনে করে লিখুন";},1800);}
+  document.getElementById("memIn").addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&memCur){e.preventDefault();if(getCands(e.target.value.trim()).includes(memCur.bn)){playS(780,0.05);memSc+=15;addXP(10);document.getElementById("memSc").textContent=memSc;document.getElementById("memMsg").textContent="✅ অসাধারণ মেমোরি!";nextMem();}else document.getElementById("memMsg").textContent=`ভুল! আসল শব্দ ছিল "${memCur.bn}"`;}});
+
+  // === ৬. YouTube, বাংলিশ, শব্দভাণ্ডার ও পঞ্জিকা ===
+  let ytl=ld("btm_yt",[{id:"dQw4w9WgXcQ",title:"স্যাম্পল ভিডিও (নিজের লিংক দিন)"}]);
+  const ytId=u=>{const m=u.trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})|^([a-zA-Z0-9_-]{11})$/);return m?(m[1]||m[2]):null;};
+  function loadYt(id){const v=id||ytId(document.getElementById("ytUrl").value);if(!v)return alert("সঠিক লিংক দিন");document.getElementById("ytFr").src=`https://www.youtube.com/embed/${v}?rel=0`;}
+  function openYtExt(){const v=ytId(document.getElementById("ytUrl").value);if(v)window.open(`https://www.youtube.com/watch?v=${v}`,"_blank");}
+  function saveYt(){const v=ytId(document.getElementById("ytUrl").value),t=document.getElementById("ytTitle").value.trim()||"সেভড ভিডিও";if(!v)return;ytl.unshift({id:v,title:t});sv("btm_yt",ytl);document.getElementById("ytTitle").value="";rYt();}
+  function rYt(){document.getElementById("ytList").innerHTML=ytl.map((x,i)=>`<div class="yt-item" onclick="loadYt('${x.id}')"><span>▶️ ${x.title}</span><span style="color:var(--red);" onclick="event.stopPropagation();ytl.splice(${i},1);sv('btm_yt',ytl);rYt()">✕</span></div>`).join("");}
+  document.getElementById("ytNote").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){const el=e.target,p=el.selectionStart,m=el.value.slice(0,p).match(/([a-zA-Z0-9]+)$/);if(m){e.preventDefault();const b=getCands(m[1])[0],t=e.key==="Enter"?"\n":" ";el.value=el.value.slice(0,p-m[1].length)+b+t+el.value.slice(p);}}});
+
+  let spDir="en2bn";
+  document.getElementById("spInBox").addEventListener("input",e=>document.getElementById("spOutBox").value=spDir==="en2bn"?decStr(e.target.value):bn2en(e.target.value));
+  function flipDir(){spDir=spDir==="en2bn"?"bn2en":"en2bn";document.getElementById("spDir").textContent=spDir==="en2bn"?"বাংলিশ → বাংলা":"বাংলা → বাংলিশ";}
+
+  const ed=document.getElementById("ed"), sStrip=document.getElementById("sStrip"); let eSug=[];
+  ed.addEventListener("input",()=>{playS(450,0.02);const p=ed.selectionStart,m=ed.value.slice(0,p).match(/([a-zA-Z0-9]+)$/);if(m){eSug=getCands(m[1]);sStrip.innerHTML=eSug.map((c,i)=>`<span class="pill ${i===0?'active':''}" onclick="pkEd(${i})">${c}</span>`).join("");}else sStrip.innerHTML=`<span class="mut">টাইপ করুন...</span>`;});
+  ed.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&eSug.length){const p=ed.selectionStart,m=ed.value.slice(0,p).match(/([a-zA-Z0-9]+)$/);if(m){e.preventDefault();pkEd(0,e.key==="Enter"?"\n":" ");}}});
+  function pkEd(i,tr=" "){const p=ed.selectionStart,m=ed.value.slice(0,p).match(/([a-zA-Z0-9]+)$/);if(!m)return;const c=eSug[i],s=p-m[1].length;ed.value=ed.value.slice(0,s)+c+tr+ed.value.slice(p);ed.focus();ed.setSelectionRange(s+c.length+tr.length,s+c.length+tr.length);}
+  function polishEd(){let t=decStr(ed.value.trim()).replace(/জানিনা/g,"জানি না").replace(/কিভাবে/g,"কীভাবে");if(t&&!/[।?!]$/.test(t))t+="।";ed.value=t;}
+  function expDoc(){const h=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style="font-family:'Hind Siliguri',sans-serif;font-size:14pt;">${ed.value.replace(/\n/g,"<br>")}</body></html>`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(['\ufeff',h],{type:"application/msword"}));a.download="bangla.doc";a.click();}
+
+  function renderDict(){
+    const q=document.getElementById("dSearch").value.trim().toLowerCase(), es=Object.entries(ROOTS).filter(([e,b])=>!q||e.includes(q)||b.includes(q));
+    document.getElementById("dCap").textContent=`সক্রিয় মূল শব্দ ও ক্রিয়া-বিভক্তি সক্ষমতা: ${toBn(Object.keys(ROOTS).length*9+Object.keys(V_ST).length*V_EN.length)}+ শব্দ`;
+    document.getElementById("dGrid").innerHTML=es.slice(0,180).map(([e,b])=>`<div class="ditem"><span>${b}</span><code style="color:var(--amb);">${e}</code></div>`).join("");
+  }
+
+  let cy=new Date().getFullYear(), cm=new Date().getMonth();
+  function rCal(){
+    const f=new Date(cy,cm,1),l=new Date(cy,cm+1,0),b1=getBnDate(f),b2=getBnDate(l);
+    document.getElementById("calT").textContent=(b1.month===b2.month?`${b1.month} ${toBn(b1.year)}`:`${b1.month} – ${b2.month} ${toBn(b2.year)}`)+" বঙ্গাব্দ";
+    document.getElementById("calS").textContent=`${EN_M[cm]} ${toBn(cy)} • ${b1.season}`;
+    let h=["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"].map(x=>`<div class="cal-h">${x}</div>`).join("")+Array(f.getDay()).fill(`<div class="cal-c empty"></div>`).join("");
+    const nw=new Date(); for(let d=1;d<=l.getDate();d++){const dt=new Date(cy,cm,d),bd=getBnDate(dt),td=dt.toDateString()===nw.toDateString();h+=`<div class="cal-c ${td?'today':''}" onclick="sDay(${cy},${cm},${d})"><div style="font-size:11px;color:var(--mut)">${toBn(d)}</div><div style="font-size:15px;font-weight:700">${toBn(bd.day)}</div><div style="font-size:10px;color:var(--ind)">${bd.month}</div></div>`;}
+    document.getElementById("calG").innerHTML=h;
+  }
+  function shM(d){cm+=d;if(cm<0){cm=11;cy--;}if(cm>11){cm=0;cy++;}rCal();}
+  function rstCal(){const n=new Date();cy=n.getFullYear();cm=n.getMonth();rCal();sDay(cy,cm,n.getDate());}
+  function sDay(y,m,d){document.getElementById("dPick").value=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;pickD();}
+  function pickD(){const v=document.getElementById("dPick").value;if(!v)return;const[y,m,d]=v.split("-").map(Number),b=getBnDate(new Date(y,m-1,d));document.getElementById("dBox").innerHTML=`<b style="font-size:18px;">${b.full}</b><br>বার: ${b.wday} • ঋতু: ${b.season}`;}
+
+  function goTab(id,b){stopGames();clearInterval(ttInt);document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.querySelectorAll(".nbtn").forEach(x=>x.classList.remove("active"));document.getElementById("v-"+id).classList.add("active");b.classList.add("active");if(id==="typetest"&&ttWs.length===0)initTypeTest(60);}
+
+  document.getElementById("topDate").textContent=getBnDate(new Date()).full;
+  updHead(); startLesson(1); renderTTHist(); rYt(); renderDict(); rstCal();
+</script>
+</body>
+</html>
