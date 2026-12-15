@@ -1,235 +1,545 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import {
   MessageSquare,
   Bot,
+  Send,
+  User,
   ShoppingBag,
-  BarChart3,
+  Search,
   CheckCircle2,
-  ArrowRight,
+  Clock,
   Sparkles,
-  Zap,
-  Globe,
+  Home,
+  BarChart3,
+  Settings,
+  Phone,
+  MapPin,
+  Plus,
 } from "lucide-react";
 
-export default function HomePage() {
+type Channel = "WhatsApp" | "Messenger" | "Instagram" | "LiveChat";
+
+interface ChatMessage {
+  id: string;
+  sender: "customer" | "agent" | "ai";
+  text: string;
+  time: string;
+}
+
+interface OrderItem {
+  id: string;
+  product: string;
+  amount: string;
+  status: "Pending" | "Confirmed" | "Delivered";
+}
+
+interface Conversation {
+  id: string;
+  customerName: string;
+  phone: string;
+  address: string;
+  channel: Channel;
+  status: "Open" | "Resolved";
+  aiEnabled: boolean;
+  messages: ChatMessage[];
+  orders: OrderItem[];
+}
+
+const INITIAL_CONVERSATIONS: Conversation[] = [
+  {
+    id: "1",
+    customerName: "Rakibul Hasan",
+    phone: "+880 1711-002233",
+    address: "Dhanmondi 27, Dhaka",
+    channel: "WhatsApp",
+    status: "Open",
+    aiEnabled: true,
+    messages: [
+      { id: "m1", sender: "customer", text: "Assalamu Alaikum, Smart Watch tar দাম koto?", time: "10:15 AM" },
+      { id: "m2", sender: "ai", text: "Wa Alaikum Assalam Rakibul! Watch-টির দাম ১,৪৫০ টাকা।", time: "10:15 AM" },
+      { id: "m3", sender: "customer", text: "Dhaka te delivery charge koto?", time: "10:18 AM" },
+    ],
+    orders: [
+      { id: "ORD-1042", product: "Wireless Earbuds Pro", amount: "৳1,200", status: "Delivered" },
+    ],
+  },
+  {
+    id: "2",
+    customerName: "Nusrat Jahan",
+    phone: "+880 1812-445566",
+    address: "Agrabad, Chattogram",
+    channel: "Messenger",
+    status: "Open",
+    aiEnabled: false,
+    messages: [
+      { id: "m4", sender: "customer", text: "Amar order ta kobe pabo?", time: "09:50 AM" },
+    ],
+    orders: [
+      { id: "ORD-1051", product: "Winter Hoodie (L)", amount: "৳950", status: "Confirmed" },
+    ],
+  },
+  {
+    id: "3",
+    customerName: "Tanvir Ahmed",
+    phone: "+880 1915-778899",
+    address: "Uttara Sector 10, Dhaka",
+    channel: "Instagram",
+    status: "Open",
+    aiEnabled: true,
+    messages: [
+      { id: "m5", sender: "customer", text: "Black sneaker ta stock e ache?", time: "Yesterday" },
+    ],
+    orders: [],
+  },
+  {
+    id: "4",
+    customerName: "Sadia Islam",
+    phone: "+880 1611-334455",
+    address: "Mirpur 10, Dhaka",
+    channel: "LiveChat",
+    status: "Resolved",
+    aiEnabled: true,
+    messages: [
+      { id: "m6", sender: "customer", text: "Order confirm hoyeche, thanks!", time: "Yesterday" },
+      { id: "m7", sender: "agent", text: "Thank you Sadia! Stay with us.", time: "Yesterday" },
+    ],
+    orders: [
+      { id: "ORD-1039", product: "Leather Handbag", amount: "৳1,850", status: "Delivered" },
+    ],
+  },
+];
+
+const CHANNEL_BADGE: Record<Channel, string> = {
+  WhatsApp: "bg-emerald-100 text-emerald-700",
+  Messenger: "bg-blue-100 text-blue-700",
+  Instagram: "bg-pink-100 text-pink-700",
+  LiveChat: "bg-indigo-100 text-indigo-700",
+};
+
+export default function DashboardPage() {
+  const [activeTab, setActiveTab] = useState<"inbox" | "analytics" | "settings">("inbox");
+  const [conversations, setConversations] = useState<Conversation[]>(INITIAL_CONVERSATIONS);
+  const [selectedId, setSelectedId] = useState<string>("1");
+  const [channelFilter, setChannelFilter] = useState<"All" | Channel>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [replyText, setReplyText] = useState("");
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+
+  const [newProduct, setNewProduct] = useState("");
+  const [newAmount, setNewAmount] = useState("");
+  const [botPrompt, setBotPrompt] = useState(
+    "You are a polite customer support assistant for an e-commerce store in Bangladesh."
+  );
+
+  const selectedChat = conversations.find((c) => c.id === selectedId) || conversations[0];
+
+  const filteredConversations = conversations.filter((c) => {
+    const matchesChannel = channelFilter === "All" || c.channel === channelFilter;
+    const matchesSearch = c.customerName.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesChannel && matchesSearch;
+  });
+
+  const handleSendMessage = (sender: "agent" | "ai", textToSend?: string) => {
+    const text = (textToSend ?? replyText).trim();
+    if (!text) return;
+
+    const newMsg: ChatMessage = {
+      id: Date.now().toString(),
+      sender,
+      text,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    };
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === selectedChat.id ? { ...c, messages: [...c.messages, newMsg] } : c
+      )
+    );
+    if (!textToSend) setReplyText("");
+  };
+
+  const handleGenerateAiReply = async () => {
+    const lastCustomerMsg = [...selectedChat.messages]
+      .reverse()
+      .find((m) => m.sender === "customer");
+
+    setIsGeneratingAi(true);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: lastCustomerMsg?.text || "Hello",
+          customerName: selectedChat.customerName,
+        }),
+      });
+      const data = (await res.json()) as { reply?: string };
+      if (data.reply) {
+        setReplyText(data.reply);
+      }
+    } finally {
+      setIsGeneratingAi(false);
+    }
+  };
+
+  const toggleStatus = () => {
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === selectedChat.id
+          ? { ...c, status: c.status === "Open" ? "Resolved" : "Open" }
+          : c
+      )
+    );
+  };
+
+  const handleCreateOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProduct.trim() || !newAmount.trim()) return;
+
+    const order: OrderItem = {
+      id: `ORD-${Math.floor(1055 + Math.random() * 900)}`,
+      product: newProduct.trim(),
+      amount: newAmount.startsWith("৳") ? newAmount.trim() : `৳${newAmount.trim()}`,
+      status: "Confirmed",
+    };
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === selectedChat.id ? { ...c, orders: [order, ...c.orders] } : c
+      )
+    );
+    setNewProduct("");
+    setNewAmount("");
+  };
+
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <MessageSquare className="h-5 w-5" />
+    <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-900">
+      <aside className="flex w-16 flex-col items-center justify-between border-r border-slate-200 bg-slate-900 py-4 text-slate-300">
+        <div className="flex flex-col items-center gap-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold">
+            O
+          </div>
+          <button
+            onClick={() => setActiveTab("inbox")}
+            title="Unified Inbox"
+            className={`rounded-xl p-2.5 transition ${
+              activeTab === "inbox" ? "bg-indigo-600 text-white" : "hover:bg-slate-800"
+            }`}
+          >
+            <MessageSquare className="h-5 w-5" />
+          </button>
+          <button
+            onClick={() => setActiveTab("analytics")}
+            title="Analytics"
+            className={`rounded-xl p-2.5 transition ${
+              activeTab === "analytics" ? "bg-indigo-600 text-white" : "hover:bg-slate-800"
+            }`}
+          >
+            <BarChart3 className="h-5 w-5" />
+          </button>
+          <button
+            onClick={() => setActiveTab("settings")}
+            title="AI Settings"
+            className={`rounded-xl p-2.5 transition ${
+              activeTab === "settings" ? "bg-indigo-600 text-white" : "hover:bg-slate-800"
+            }`}
+          >
+            <Settings className="h-5 w-5" />
+          </button>
+        </div>
+
+        <Link
+          href="/"
+          title="Back to Landing Page"
+          className="rounded-xl p-2.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+        >
+          <Home className="h-5 w-5" />
+        </Link>
+      </aside>
+
+      {activeTab === "inbox" && (
+        <div className="flex flex-1 overflow-hidden">
+          <div className="flex w-80 flex-col border-r border-slate-200 bg-white">
+            <div className="border-b border-slate-200 p-4">
+              <h1 className="text-lg font-bold">Unified Inbox</h1>
+              <div className="relative mt-3">
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search customer..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {(["All", "WhatsApp", "Messenger", "Instagram", "LiveChat"] as const).map(
+                  (ch) => (
+                    <button
+                      key={ch}
+                      onClick={() => setChannelFilter(ch)}
+                      className={`rounded-md px-2 py-1 text-xs font-medium transition ${
+                        channelFilter === ch
+                          ? "bg-indigo-600 text-white"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {ch}
+                    </button>
+                  )
+                )}
+              </div>
             </div>
-            <span className="text-xl font-bold tracking-tight">
-              OmniDesk<span className="text-indigo-600">360</span>
-            </span>
+
+            <div className="flex-1 overflow-y-auto">
+              {filteredConversations.map((chat) => {
+                const lastMsg = chat.messages[chat.messages.length - 1];
+                return (
+                  <button
+                    key={chat.id}
+                    onClick={() => setSelectedId(chat.id)}
+                    className={`w-full border-b border-slate-100 p-4 text-left transition hover:bg-slate-50 ${
+                      selectedChat.id === chat.id ? "bg-indigo-50/70" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-sm">{chat.customerName}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          CHANNEL_BADGE[chat.channel]
+                        }`}
+                      >
+                        {chat.channel}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-xs text-slate-500">
+                      {lastMsg?.text || "No messages"}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
-            <a href="#features" className="hover:text-indigo-600">Features</a>
-            <a href="#channels" className="hover:text-indigo-600">Channels</a>
-            <a href="#pricing" className="hover:text-indigo-600">Pricing</a>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-            >
-              Live Demo Dashboard
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/70 to-white py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-sm font-medium text-indigo-700">
-            <Sparkles className="h-4 w-4" />
-            AI-Powered Omnichannel Support &amp; CRM
-          </div>
-
-          <h1 className="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
-            All Customer Messages &amp; Orders in{" "}
-            <span className="text-indigo-600">One Smart Inbox</span>
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600">
-            Connect WhatsApp, Facebook Messenger, Instagram, and Website Live Chat. Automate 24/7 replies with AI and manage customer orders directly from your chat panel.
-          </p>
-
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700"
-            >
-              Open Unified Inbox Demo
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            <a
-              href="#features"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-base font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Explore Features
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section id="channels" className="border-y border-slate-100 bg-slate-50 py-12">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-            Connect Every Channel Seamlessly
-          </p>
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {[
-              { name: "WhatsApp Business", color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
-              { name: "Facebook Messenger", color: "text-blue-600 bg-blue-50 border-blue-200" },
-              { name: "Instagram DM", color: "text-pink-600 bg-pink-50 border-pink-200" },
-              { name: "Website Live Chat", color: "text-indigo-600 bg-indigo-50 border-indigo-200" },
-            ].map((ch) => (
-              <div
-                key={ch.name}
-                className={`rounded-xl border px-4 py-4 font-semibold ${ch.color}`}
-              >
-                {ch.name}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="features" className="py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">
-              Everything You Need to Scale Support &amp; Sales
-            </h2>
-            <p className="mt-4 text-slate-600">
-              Built for e-commerce brands, agencies, and growing support teams.
-            </p>
-          </div>
-
-          <div className="mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                icon: Globe,
-                title: "Unified Omnichannel Inbox",
-                desc: "Reply to WhatsApp, Messenger, Instagram comments/DMs, and Web Chat from a single screen.",
-              },
-              {
-                icon: Bot,
-                title: "24/7 AI Chatbot Agent",
-                desc: "Auto-answer FAQs about product price, delivery time, and stock with seamless human handover.",
-              },
-              {
-                icon: ShoppingBag,
-                title: "In-Chat Order & CRM",
-                desc: "View customer history and create new orders right beside the conversation without switching tabs.",
-              },
-              {
-                icon: Zap,
-                title: "Smart Agent Routing",
-                desc: "Automatically assign incoming chats to available support agents based on department or workload.",
-              },
-              {
-                icon: BarChart3,
-                title: "Real-Time Analytics",
-                desc: "Track first response time, AI resolution rate, agent performance, and sales conversions.",
-              },
-              {
-                icon: MessageSquare,
-                title: "Canned Responses",
-                desc: "Save frequently used Bangla & English templates for 1-click super-fast customer replies.",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <item.icon className="h-6 w-6" />
+          <div className="flex flex-1 flex-col bg-slate-50">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3.5">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">
+                  {selectedChat.customerName.charAt(0)}
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+                <div>
+                  <h2 className="font-bold text-sm">{selectedChat.customerName}</h2>
+                  <span
+                    className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                      CHANNEL_BADGE[selectedChat.channel]
+                    }`}
+                  >
+                    via {selectedChat.channel}
+                  </span>
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section id="pricing" className="bg-slate-50 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-slate-900">Simple, Transparent Pricing</h2>
-            <p className="mt-3 text-slate-600">Start free and scale as your business grows.</p>
-          </div>
-
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
-            {[
-              {
-                name: "Starter",
-                price: "৳1,500",
-                period: "/month",
-                features: ["2 Channels Connected", "2 Team Agents", "1,000 AI Replies/mo", "Basic CRM"],
-                highlight: false,
-              },
-              {
-                name: "Growth",
-                price: "৳3,500",
-                period: "/month",
-                features: ["All 4 Channels Connected", "10 Team Agents", "10,000 AI Replies/mo", "In-Chat Order Management"],
-                highlight: true,
-              },
-              {
-                name: "Enterprise",
-                price: "Custom",
-                period: "",
-                features: ["Unlimited Channels", "Unlimited Agents", "Custom AI Training", "Dedicated Support & API"],
-                highlight: false,
-              },
-            ].map((plan) => (
-              <div
-                key={plan.name}
-                className={`rounded-2xl p-8 ${
-                  plan.highlight
-                    ? "border-2 border-indigo-600 bg-white shadow-xl"
-                    : "border border-slate-200 bg-white shadow-sm"
+              <button
+                onClick={toggleStatus}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  selectedChat.status === "Open"
+                    ? "bg-amber-100 text-amber-800 hover:bg-amber-200"
+                    : "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
                 }`}
               >
-                <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold">{plan.price}</span>
-                  <span className="text-sm text-slate-500">{plan.period}</span>
-                </div>
-                <ul className="mt-6 space-y-3 text-sm text-slate-600">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-indigo-600" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/dashboard"
-                  className={`mt-8 block w-full rounded-xl py-3 text-center text-sm font-semibold transition ${
-                    plan.highlight
-                      ? "bg-indigo-600 text-white hover:bg-indigo-700"
-                      : "bg-slate-100 text-slate-800 hover:bg-slate-200"
-                  }`}
+                {selectedChat.status === "Open" ? (
+                  <Clock className="h-3.5 w-3.5" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                )}
+                {selectedChat.status}
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto p-6">
+              {selectedChat.messages.map((msg) => {
+                const isCustomer = msg.sender === "customer";
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex ${isCustomer ? "justify-start" : "justify-end"}`}
+                  >
+                    <div
+                      className={`max-w-md rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
+                        isCustomer
+                          ? "bg-white text-slate-800"
+                          : msg.sender === "ai"
+                          ? "bg-purple-600 text-white"
+                          : "bg-indigo-600 text-white"
+                      }`}
+                    >
+                      {msg.sender === "ai" && (
+                        <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold opacity-90">
+                          <Bot className="h-3 w-3" /> AI Auto-Reply
+                        </div>
+                      )}
+                      <p>{msg.text}</p>
+                      <span className="mt-1 block text-right text-[10px] opacity-75">
+                        {msg.time}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-slate-200 bg-white p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <button
+                  onClick={handleGenerateAiReply}
+                  disabled={isGeneratingAi}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700 transition hover:bg-purple-100 disabled:opacity-50"
                 >
-                  Try Live Demo
-                </Link>
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {isGeneratingAi ? "Generating AI Reply..." : "Suggest AI Reply"}
+                </button>
+                <span className="text-xs text-slate-400">
+                  Press Send to reply as Agent
+                </span>
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSendMessage("agent")}
+                  placeholder="Type your reply..."
+                  className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+                <button
+                  onClick={() => handleSendMessage("agent")}
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                >
+                  <Send className="h-4 w-4" />
+                  Send
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden w-80 flex-col border-l border-slate-200 bg-white p-4 lg:flex overflow-y-auto">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <User className="h-4 w-4 text-indigo-600" />
+              Customer CRM
+            </h3>
+
+            <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+              <div className="font-semibold text-slate-900 text-sm">
+                {selectedChat.customerName}
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 text-slate-400" />
+                {selectedChat.phone}
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                {selectedChat.address}
+              </div>
+            </div>
+
+            <h3 className="mt-6 flex items-center gap-2 text-sm font-bold text-slate-900">
+              <ShoppingBag className="h-4 w-4 text-indigo-600" />
+              Orders ({selectedChat.orders.length})
+            </h3>
+
+            <div className="mt-3 space-y-2">
+              {selectedChat.orders.length === 0 ? (
+                <p className="text-xs text-slate-400">No orders yet.</p>
+              ) : (
+                selectedChat.orders.map((ord) => (
+                  <div
+                    key={ord.id}
+                    className="rounded-lg border border-slate-200 p-2.5 text-xs"
+                  >
+                    <div className="flex justify-between font-semibold">
+                      <span>{ord.id}</span>
+                      <span className="text-indigo-600">{ord.amount}</span>
+                    </div>
+                    <div className="mt-1 text-slate-600">{ord.product}</div>
+                    <span className="mt-1 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                      {ord.status}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form onSubmit={handleCreateOrder} className="mt-6 border-t border-slate-200 pt-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Quick Create Order
+              </h4>
+              <input
+                type="text"
+                placeholder="Product name"
+                value={newProduct}
+                onChange={(e) => setNewProduct(e.target.value)}
+                className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+              />
+              <input
+                type="text"
+                placeholder="Price (e.g. 1450)"
+                value={newAmount}
+                onChange={(e) => setNewAmount(e.target.value)}
+                className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Order
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "analytics" && (
+        <div className="flex-1 overflow-y-auto p-8">
+          <h1 className="text-2xl font-bold">Support &amp; Sales Analytics</h1>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Total Conversations", value: "1,284" },
+              { label: "AI Auto-Resolved", value: "68%" },
+              { label: "Avg. Response Time", value: "18 sec" },
+              { label: "Orders via Chat", value: "৳2,45,000" },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-2xl bg-white p-6 shadow-sm border border-slate-200">
+                <p className="text-sm text-slate-500">{stat.label}</p>
+                <p className="mt-2 text-3xl font-extrabold text-indigo-600">{stat.value}</p>
               </div>
             ))}
           </div>
         </div>
-      </section>
+      )}
 
-      <footer className="border-t border-slate-200 bg-white py-8 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} OmniDesk360. Built with Next.js &amp; Ready for Vercel.
-      </footer>
+      {activeTab === "settings" && (
+        <div className="flex-1 overflow-y-auto p-8">
+          <h1 className="text-2xl font-bold">AI Chatbot &amp; Channel Settings</h1>
+          <div className="mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <label className="block text-sm font-semibold text-slate-700">
+              AI System Prompt (Store Instructions)
+            </label>
+            <textarea
+              rows={4}
+              value={botPrompt}
+              onChange={(e) => setBotPrompt(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-indigo-500 focus:outline-none"
+            />
+            <p className="mt-3 text-xs text-slate-500">
+              Tip: Add your <code>OPENAI_API_KEY</code> inside Vercel Environment Variables to enable live GPT replies.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
