@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const COOKIE_NAME = "omnidesk_token";
+
 interface DbMessage {
   id: string;
   conversation_id: string;
@@ -20,6 +22,7 @@ interface DbOrder {
 
 interface DbConversation {
   id: string;
+  user_id?: string | null;
   customer_name: string;
   phone: string;
   address: string;
@@ -34,15 +37,21 @@ interface DbConversation {
 function getSupabaseConfig() {
   const rawUrl =
     process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const key =
+  const dbKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     "";
+  const authKey =
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    "";
 
   return {
     url: rawUrl.replace(/\/+$/, ""),
-    key,
+    dbKey,
+    authKey,
   };
 }
 
@@ -57,17 +66,52 @@ function getHeaders(key: string, extra?: Record<string, string>) {
   return headers;
 }
 
-export async function GET() {
-  const { url, key } = getSupabaseConfig();
-  if (!url || !key) {
-    return NextResponse.json({ connected: false, conversations: [] });
+async function getLoggedInUserId(req: NextRequest): Promise<string | null> {
+  const token = req.cookies.get(COOKIE_NAME)?.value;
+  const { url, authKey } = getSupabaseConfig();
+  if (!token || !url || !authKey) return null;
+
+  try {
+    const res = await fetch(`${url}/auth/v1/user`, {
+      headers: {
+        apikey: authKey,
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { id?: string };
+    return data.id || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function GET(req: NextRequest) {
+  const userId = await getLoggedInUserId(req);
+  if (!userId) {
+    return NextResponse.json(
+      { authenticated: false, connected: false, conversations: [] },
+      { status: 401 }
+    );
+  }
+
+  const { url, dbKey } = getSupabaseConfig();
+  if (!url || !dbKey) {
+    return NextResponse.json({
+      authenticated: true,
+      connected: false,
+      conversations: [],
+    });
   }
 
   try {
     const res = await fetch(
-      `${url}/rest/v1/conversations?select=*,messages(*),orders(*)&order=created_at.desc`,
+      `${url}/rest/v1/conversations?user_id=eq.${encodeURIComponent(
+        userId
+      )}&select=*,messages(*),orders(*)&order=created_at.desc`,
       {
-        headers: getHeaders(key),
+        headers: getHeaders(dbKey),
         cache: "no-store",
       }
     );
@@ -75,6 +119,7 @@ export async function GET() {
     if (!res.ok) {
       const errText = await res.text();
       return NextResponse.json({
+        authenticated: true,
         connected: false,
         error: errText,
         conversations: [],
@@ -85,10 +130,12 @@ export async function GET() {
 
     const formatted = rows.map((c) => {
       const sortedMsgs = [...(c.messages || [])].sort(
-        (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        (a, b) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
       );
       const sortedOrders = [...(c.orders || [])].sort(
-        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
 
       return {
@@ -117,16 +164,32 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({ connected: true, conversations: formatted });
+    return NextResponse.json({
+      authenticated: true,
+      connected: true,
+      conversations: formatted,
+    });
   } catch {
-    return NextResponse.json({ connected: false, conversations: [] });
+    return NextResponse.json({
+      authenticated: true,
+      connected: false,
+      conversations: [],
+    });
   }
 }
 
 export async function POST(req: NextRequest) {
-  const { url, key } = getSupabaseConfig();
-  if (!url || !key) {
-    return NextResponse.json({ error: "Database not configured" }, { status: 400 });
+  const userId = await getLoggedInUserId(req);
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { url, dbKey } = getSupabaseConfig();
+  if (!url || !dbKey) {
+    return NextResponse.json(
+      { error: "Database not configured" },
+      { status: 400 }
+    );
   }
 
   try {
@@ -145,9 +208,42 @@ export async function POST(req: NextRequest) {
     };
 
     if (body.action === "send_message") {
+      if (!body.conversationId) {
+        return NextResponse.json(
+          { error: "Missing conversationId" },
+          { status: 400 }
+        );
+      }
+
+      const convRes = await fetch(
+        `${url}/rest/v1/conversations?id=eq.${encodeURIComponent(
+          body.conversationId
+        )}&user_id=eq.${encodeURIComponent(userId)}&select=channel,phone&limit=1`,
+        { headers: getHeaders(dbKey), cache: "no-store" }
+      );
+
+      if (!convRes.ok) {
+        return NextResponse.json(
+          { error: "Conversation not found" },
+          { status: 404 }
+        );
+      }
+
+      const convRows = (await convRes.json()) as Array<{
+        channel: string;
+        phone: string;
+      }>;
+      const conv = convRows[0];
+      if (!conv) {
+        return NextResponse.json(
+          { error: "Conversation not found" },
+          { status: 404 }
+        );
+      }
+
       const res = await fetch(`${url}/rest/v1/messages`, {
         method: "POST",
-        headers: getHeaders(key, {
+        headers: getHeaders(dbKey, {
           "Content-Type": "application/json",
           Prefer: "return=representation",
         }),
@@ -161,56 +257,86 @@ export async function POST(req: NextRequest) {
 
       let metaSent = false;
       let metaError: string | undefined;
-      const pageToken = process.env.META_PAGE_ACCESS_TOKEN || "";
 
-      if (
-        res.ok &&
-        body.conversationId &&
-        body.sender !== "customer" &&
-        body.text &&
-        pageToken
-      ) {
-        const convRes = await fetch(
-          `${url}/rest/v1/conversations?id=eq.${encodeURIComponent(
-            body.conversationId
-          )}&select=channel,phone&limit=1`,
-          { headers: getHeaders(key), cache: "no-store" }
-        );
+      if (res.ok && body.sender !== "customer" && body.text) {
+        if (conv.channel === "Messenger") {
+          const chRes = await fetch(
+            `${url}/rest/v1/channels?user_id=eq.${encodeURIComponent(
+              userId
+            )}&channel=eq.Messenger&select=access_token&limit=1`,
+            { headers: getHeaders(dbKey), cache: "no-store" }
+          );
+          const chRows = chRes.ok
+            ? ((await chRes.json()) as Array<{ access_token: string }>)
+            : [];
+          const pageToken =
+            chRows[0]?.access_token || process.env.META_PAGE_ACCESS_TOKEN || "";
 
-        if (convRes.ok) {
-          const convRows = (await convRes.json()) as Array<{
-            channel: string;
-            phone: string;
-          }>;
-          const conv = convRows[0];
+          const rawPhone = (conv.phone || "").trim();
+          const recipientId = rawPhone.startsWith("fb:")
+            ? rawPhone.slice(3).trim()
+            : /^\d{10,}$/.test(rawPhone)
+            ? rawPhone
+            : "";
 
-          if (conv && conv.channel === "Messenger" && conv.phone) {
-            const rawPhone = conv.phone.trim();
-            const recipientId = rawPhone.startsWith("fb:")
-              ? rawPhone.slice(3).trim()
-              : /^\d{10,}$/.test(rawPhone)
-              ? rawPhone
-              : "";
-
-            if (recipientId) {
-              const fbRes = await fetch(
-                `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(
-                  pageToken
-                )}`,
-                {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    messaging_type: "RESPONSE",
-                    recipient: { id: recipientId },
-                    message: { text: body.text },
-                  }),
-                }
-              );
-              metaSent = fbRes.ok;
-              if (!fbRes.ok) {
-                metaError = await fbRes.text();
+          if (recipientId && pageToken) {
+            const fbRes = await fetch(
+              `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(
+                pageToken
+              )}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  messaging_type: "RESPONSE",
+                  recipient: { id: recipientId },
+                  message: { text: body.text },
+                }),
               }
+            );
+            metaSent = fbRes.ok;
+            if (!fbRes.ok) {
+              metaError = await fbRes.text();
+            }
+          }
+        } else if (conv.channel === "WhatsApp") {
+          const chRes = await fetch(
+            `${url}/rest/v1/channels?user_id=eq.${encodeURIComponent(
+              userId
+            )}&channel=eq.WhatsApp&select=external_id,access_token&limit=1`,
+            { headers: getHeaders(dbKey), cache: "no-store" }
+          );
+          const chRows = chRes.ok
+            ? ((await chRes.json()) as Array<{
+                external_id: string;
+                access_token: string;
+              }>)
+            : [];
+          const waChannel = chRows[0];
+          const cleanPhone = (conv.phone || "").replace(/[^\d]/g, "");
+
+          if (waChannel && cleanPhone) {
+            const waRes = await fetch(
+              `https://graph.facebook.com/v21.0/${encodeURIComponent(
+                waChannel.external_id
+              )}/messages`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${waChannel.access_token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  messaging_product: "whatsapp",
+                  to: cleanPhone,
+                  type: "text",
+                  text: { body: body.text },
+                }),
+              }
+            );
+            metaSent = waRes.ok;
+            if (!waRes.ok) {
+              metaError = await waRes.text();
             }
           }
         }
@@ -222,7 +348,7 @@ export async function POST(req: NextRequest) {
     if (body.action === "create_order") {
       const res = await fetch(`${url}/rest/v1/orders`, {
         method: "POST",
-        headers: getHeaders(key, {
+        headers: getHeaders(dbKey, {
           "Content-Type": "application/json",
           Prefer: "return=representation",
         }),
@@ -241,11 +367,12 @@ export async function POST(req: NextRequest) {
     if (body.action === "create_conversation") {
       const res = await fetch(`${url}/rest/v1/conversations`, {
         method: "POST",
-        headers: getHeaders(key, {
+        headers: getHeaders(dbKey, {
           "Content-Type": "application/json",
           Prefer: "return=representation",
         }),
         body: JSON.stringify({
+          user_id: userId,
           customer_name: body.customerName || "New Customer",
           phone: body.phone || "+880 1700-000000",
           address: body.address || "Dhaka, Bangladesh",
@@ -276,14 +403,25 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   } catch {
-    return NextResponse.json({ error: "Database request failed" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Database request failed" },
+      { status: 500 }
+    );
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const { url, key } = getSupabaseConfig();
-  if (!url || !key) {
-    return NextResponse.json({ error: "Database not configured" }, { status: 400 });
+  const userId = await getLoggedInUserId(req);
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { url, dbKey } = getSupabaseConfig();
+  if (!url || !dbKey) {
+    return NextResponse.json(
+      { error: "Database not configured" },
+      { status: 400 }
+    );
   }
 
   try {
@@ -293,10 +431,12 @@ export async function PATCH(req: NextRequest) {
     };
 
     const res = await fetch(
-      `${url}/rest/v1/conversations?id=eq.${body.conversationId}`,
+      `${url}/rest/v1/conversations?id=eq.${encodeURIComponent(
+        body.conversationId
+      )}&user_id=eq.${encodeURIComponent(userId)}`,
       {
         method: "PATCH",
-        headers: getHeaders(key, {
+        headers: getHeaders(dbKey, {
           "Content-Type": "application/json",
         }),
         body: JSON.stringify({ status: body.status }),
@@ -305,6 +445,9 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({ ok: res.ok });
   } catch {
-    return NextResponse.json({ error: "Failed to update status" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to update status" },
+      { status: 500 }
+    );
   }
 }
