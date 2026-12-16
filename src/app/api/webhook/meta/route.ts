@@ -13,9 +13,30 @@ interface MetaMessagingEvent {
   };
 }
 
+interface MetaWhatsAppMessage {
+  from?: string;
+  type?: string;
+  text?: { body?: string };
+}
+
+interface MetaWhatsAppContact {
+  wa_id?: string;
+  profile?: { name?: string };
+}
+
+interface MetaWhatsAppChange {
+  field?: string;
+  value?: {
+    metadata?: { phone_number_id?: string };
+    contacts?: MetaWhatsAppContact[];
+    messages?: MetaWhatsAppMessage[];
+  };
+}
+
 interface MetaWebhookEntry {
   id?: string;
   messaging?: MetaMessagingEvent[];
+  changes?: MetaWhatsAppChange[];
 }
 
 interface MetaWebhookBody {
@@ -25,6 +46,11 @@ interface MetaWebhookBody {
 
 interface DbConversationRow {
   id: string;
+}
+
+interface DbChannelRow {
+  user_id: string;
+  access_token: string;
 }
 
 function getSupabaseConfig() {
@@ -53,8 +79,28 @@ function getHeaders(key: string, extra?: Record<string, string>) {
   return headers;
 }
 
-async function fetchMessengerUserName(senderId: string): Promise<string> {
-  const pageToken = process.env.META_PAGE_ACCESS_TOKEN || "";
+async function findChannelOwner(
+  url: string,
+  key: string,
+  channel: "Messenger" | "WhatsApp",
+  externalId: string
+): Promise<DbChannelRow | null> {
+  if (!externalId) return null;
+  const res = await fetch(
+    `${url}/rest/v1/channels?channel=eq.${channel}&external_id=eq.${encodeURIComponent(
+      externalId
+    )}&select=user_id,access_token&limit=1`,
+    { headers: getHeaders(key), cache: "no-store" }
+  );
+  if (!res.ok) return null;
+  const rows = (await res.json()) as DbChannelRow[];
+  return rows[0] || null;
+}
+
+async function fetchMessengerUserName(
+  senderId: string,
+  pageToken: string
+): Promise<string> {
   if (!pageToken) return `Messenger (${senderId.slice(-4)})`;
 
   try {
@@ -69,6 +115,71 @@ async function fetchMessengerUserName(senderId: string): Promise<string> {
     return data.name || `Messenger (${senderId.slice(-4)})`;
   } catch {
     return `Messenger (${senderId.slice(-4)})`;
+  }
+}
+
+async function saveIncomingMessage(params: {
+  url: string;
+  key: string;
+  userId: string | null;
+  channel: "Messenger" | "WhatsApp";
+  phone: string;
+  customerName: string;
+  address: string;
+  text: string;
+}) {
+  const { url, key, userId, channel, phone, customerName, address, text } = params;
+
+  const userFilter = userId ? `&user_id=eq.${encodeURIComponent(userId)}` : "";
+  const findRes = await fetch(
+    `${url}/rest/v1/conversations?phone=eq.${encodeURIComponent(
+      phone
+    )}&channel=eq.${channel}${userFilter}&select=id&limit=1`,
+    { headers: getHeaders(key), cache: "no-store" }
+  );
+
+  let conversationId: string | null = null;
+  if (findRes.ok) {
+    const existing = (await findRes.json()) as DbConversationRow[];
+    if (existing.length > 0) {
+      conversationId = existing[0].id;
+    }
+  }
+
+  if (!conversationId) {
+    const createRes = await fetch(`${url}/rest/v1/conversations`, {
+      method: "POST",
+      headers: getHeaders(key, {
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      }),
+      body: JSON.stringify({
+        customer_name: customerName,
+        phone,
+        address,
+        channel,
+        status: "Open",
+        ai_enabled: true,
+        ...(userId ? { user_id: userId } : {}),
+      }),
+    });
+
+    if (createRes.ok) {
+      const created = (await createRes.json()) as DbConversationRow[];
+      conversationId = created[0]?.id || null;
+    }
+  }
+
+  if (conversationId) {
+    await fetch(`${url}/rest/v1/messages`, {
+      method: "POST",
+      headers: getHeaders(key, { "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        conversation_id: conversationId,
+        sender: "customer",
+        text,
+      }),
+    });
   }
 }
 
@@ -91,16 +202,18 @@ export async function POST(req: NextRequest) {
     const { url, key } = getSupabaseConfig();
 
     if (!url || !key) {
-      console.error("Supabase env missing in webhook");
       return NextResponse.json({ status: "ok" }, { status: 200 });
     }
 
     if (body.object === "page" && Array.isArray(body.entry)) {
       for (const entry of body.entry) {
-        const pageId = entry.id;
+        const pageId = entry.id || "";
+        const owner = await findChannelOwner(url, key, "Messenger", pageId);
+        const pageToken =
+          owner?.access_token || process.env.META_PAGE_ACCESS_TOKEN || "";
+
         for (const event of entry.messaging || []) {
           if (event.message?.is_echo) continue;
-
           const senderId = event.sender?.id;
           if (!senderId || senderId === pageId) continue;
 
@@ -109,61 +222,57 @@ export async function POST(req: NextRequest) {
             (event.message?.attachments?.length ? "[Media Attachment]" : "");
           if (!text) continue;
 
-          const fbPhone = `fb:${senderId}`;
+          const customerName = await fetchMessengerUserName(senderId, pageToken);
+          await saveIncomingMessage({
+            url,
+            key,
+            userId: owner?.user_id || null,
+            channel: "Messenger",
+            phone: `fb:${senderId}`,
+            customerName,
+            address: "Facebook Messenger",
+            text,
+          });
+        }
+      }
+    }
 
-          const findRes = await fetch(
-            `${url}/rest/v1/conversations?phone=eq.${encodeURIComponent(
-              fbPhone
-            )}&channel=eq.Messenger&select=id&limit=1`,
-            {
-              headers: getHeaders(key),
-              cache: "no-store",
-            }
+    if (
+      body.object === "whatsapp_business_account" &&
+      Array.isArray(body.entry)
+    ) {
+      for (const entry of body.entry) {
+        for (const change of entry.changes || []) {
+          if (change.field !== "messages" || !change.value) continue;
+          const phoneNumberId = change.value.metadata?.phone_number_id || "";
+          const owner = await findChannelOwner(
+            url,
+            key,
+            "WhatsApp",
+            phoneNumberId
           );
 
-          let conversationId: string | null = null;
-          if (findRes.ok) {
-            const existing = (await findRes.json()) as DbConversationRow[];
-            if (existing.length > 0) {
-              conversationId = existing[0].id;
-            }
-          }
+          for (const msg of change.value.messages || []) {
+            const fromPhone = msg.from;
+            if (!fromPhone) continue;
+            const text =
+              msg.text?.body || (msg.type ? `[${msg.type}]` : "");
+            if (!text) continue;
 
-          if (!conversationId) {
-            const customerName = await fetchMessengerUserName(senderId);
-            const createRes = await fetch(`${url}/rest/v1/conversations`, {
-              method: "POST",
-              headers: getHeaders(key, {
-                "Content-Type": "application/json",
-                Prefer: "return=representation",
-              }),
-              body: JSON.stringify({
-                customer_name: customerName,
-                phone: fbPhone,
-                address: "Facebook Messenger",
-                channel: "Messenger",
-                status: "Open",
-                ai_enabled: true,
-              }),
-            });
+            const contact =
+              change.value.contacts?.find((c) => c.wa_id === fromPhone) ||
+              change.value.contacts?.[0];
+            const customerName = contact?.profile?.name || `+${fromPhone}`;
 
-            if (createRes.ok) {
-              const created = (await createRes.json()) as DbConversationRow[];
-              conversationId = created[0]?.id || null;
-            }
-          }
-
-          if (conversationId) {
-            await fetch(`${url}/rest/v1/messages`, {
-              method: "POST",
-              headers: getHeaders(key, {
-                "Content-Type": "application/json",
-              }),
-              body: JSON.stringify({
-                conversation_id: conversationId,
-                sender: "customer",
-                text,
-              }),
+            await saveIncomingMessage({
+              url,
+              key,
+              userId: owner?.user_id || null,
+              channel: "WhatsApp",
+              phone: fromPhone,
+              customerName,
+              address: "WhatsApp",
+              text,
             });
           }
         }
