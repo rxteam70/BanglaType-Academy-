@@ -158,6 +158,32 @@ export default function DashboardPage() {
     let active = true;
     async function init() {
       try {
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = params.get("tab");
+        const connectedCount = params.get("connected_count");
+        const metaError = params.get("meta_error");
+
+        if (tabParam === "settings") {
+          setActiveTab("settings");
+        }
+        if (connectedCount !== null) {
+          const countNum = Number(connectedCount);
+          setChannelFeedback({
+            type: countNum > 0 ? "ok" : "err",
+            text:
+              countNum > 0
+                ? `${countNum} Facebook Page(s) connected automatically!`
+                : "No Facebook Pages found on that account.",
+          });
+          window.history.replaceState({}, "", "/dashboard");
+        } else if (metaError) {
+          setChannelFeedback({
+            type: "err",
+            text: `Facebook connect error: ${metaError}`,
+          });
+          window.history.replaceState({}, "", "/dashboard");
+        }
+
         const authRes = await fetch("/api/auth", { cache: "no-store" });
         const authData = (await authRes.json()) as {
           authenticated?: boolean;
@@ -878,27 +904,59 @@ export default function DashboardPage() {
             Connect Facebook Page &amp; WhatsApp
           </h1>
 
+          <div className="max-w-4xl rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm">
+            <h2 className="text-base font-bold text-slate-900">
+              One-Click Connect
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Log in with Facebook to automatically connect your Page and
+              subscribe to Messenger webhooks.
+            </p>
+
+            {channelFeedback && (
+              <div
+                className={`mt-4 rounded-xl px-3.5 py-2.5 text-xs font-medium ${
+                  channelFeedback.type === "ok"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-rose-50 text-rose-700"
+                }`}
+              >
+                {channelFeedback.text}
+              </div>
+            )}
+
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a
+                href="/api/meta/login"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1877F2] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166fe5]"
+              >
+                Continue with Facebook
+              </a>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setConnectType("WhatsApp");
+                  setChannelFeedback({
+                    type: "ok",
+                    text: "To connect WhatsApp, enter your Phone Number ID and Token in the form below (or add Embedded Signup Config ID after Meta Tech Provider approval).",
+                  });
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#20bd5a]"
+              >
+                Continue with WhatsApp
+              </button>
+            </div>
+          </div>
+
           <div className="grid max-w-4xl gap-6 lg:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-base font-bold text-slate-900">
-                Add New Channel
+                Manual Connect (Page / WhatsApp)
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Connect your Facebook Page or WhatsApp Business number to
-                receive and reply to messages here.
+                Or connect manually using your Meta ID and Access Token.
               </p>
-
-              {channelFeedback && (
-                <div
-                  className={`mt-4 rounded-xl px-3.5 py-2.5 text-xs font-medium ${
-                    channelFeedback.type === "ok"
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-rose-50 text-rose-700"
-                  }`}
-                >
-                  {channelFeedback.text}
-                </div>
-              )}
 
               <form
                 onSubmit={(e) => {
