@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   MessageSquare,
@@ -22,6 +23,20 @@ import {
 } from "lucide-react";
 
 type Channel = "WhatsApp" | "Messenger" | "Instagram" | "LiveChat";
+
+interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+}
+
+interface ConnectedChannel {
+  id: string;
+  channel: "Messenger" | "WhatsApp";
+  external_id: string;
+  display_name: string;
+  created_at: string;
+}
 
 interface ChatMessage {
   id: string;
@@ -49,40 +64,6 @@ interface Conversation {
   orders: OrderItem[];
 }
 
-const FALLBACK_CONVERSATIONS: Conversation[] = [
-  {
-    id: "demo-1",
-    customerName: "Rakibul Hasan",
-    phone: "+880 1711-002233",
-    address: "Dhanmondi 27, Dhaka",
-    channel: "WhatsApp",
-    status: "Open",
-    aiEnabled: true,
-    messages: [
-      {
-        id: "m1",
-        sender: "customer",
-        text: "Assalamu Alaikum, Smart Watch tar দাম koto?",
-        time: "10:15 AM",
-      },
-      {
-        id: "m2",
-        sender: "ai",
-        text: "Wa Alaikum Assalam Rakibul! Watch-টির দাম ১,৪৫০ টাকা।",
-        time: "10:15 AM",
-      },
-    ],
-    orders: [
-      {
-        id: "ORD-1042",
-        product: "Wireless Earbuds Pro",
-        amount: "৳1,200",
-        status: "Delivered",
-      },
-    ],
-  },
-];
-
 const CHANNEL_BADGE: Record<Channel, string> = {
   WhatsApp: "bg-emerald-100 text-emerald-700",
   Messenger: "bg-blue-100 text-blue-700",
@@ -91,9 +72,13 @@ const CHANNEL_BADGE: Record<Channel, string> = {
 };
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const [authChecked, setAuthChecked] = useState(false);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+
   const [activeTab, setActiveTab] = useState<"inbox" | "analytics" | "settings">("inbox");
-  const [conversations, setConversations] = useState<Conversation[]>(FALLBACK_CONVERSATIONS);
-  const [selectedId, setSelectedId] = useState<string>("demo-1");
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [selectedId, setSelectedId] = useState<string>("");
   const [dbConnected, setDbConnected] = useState<boolean>(false);
   const [loadingDb, setLoadingDb] = useState<boolean>(true);
 
@@ -109,14 +94,29 @@ export default function DashboardPage() {
   const [newCustPhone, setNewCustPhone] = useState("");
   const [newCustChannel, setNewCustChannel] = useState<Channel>("WhatsApp");
 
+  const [connectedChannels, setConnectedChannels] = useState<ConnectedChannel[]>([]);
+  const [connectType, setConnectType] = useState<"Messenger" | "WhatsApp">("Messenger");
+  const [connectExternalId, setConnectExternalId] = useState("");
+  const [connectName, setConnectName] = useState("");
+  const [connectToken, setConnectToken] = useState("");
+  const [connectingChannel, setConnectingChannel] = useState(false);
+  const [channelFeedback, setChannelFeedback] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
+
   const [botPrompt, setBotPrompt] = useState(
     "You are a polite customer support assistant for an e-commerce store in Bangladesh."
   );
 
-  useEffect(() => {
-    async function loadData() {
+  const loadConversations = useCallback(
+    async (silent = false) => {
       try {
         const res = await fetch("/api/db", { cache: "no-store" });
+        if (res.status === 401) {
+          router.replace("/login");
+          return;
+        }
         const data = (await res.json()) as {
           connected?: boolean;
           conversations?: Conversation[];
@@ -124,31 +124,157 @@ export default function DashboardPage() {
 
         if (data.connected && data.conversations) {
           setDbConnected(true);
-          if (data.conversations.length > 0) {
-            setConversations(data.conversations);
-            setSelectedId(data.conversations[0].id);
-          } else {
-            setConversations([]);
-          }
+          setConversations(data.conversations);
+          setSelectedId((prev) => {
+            if (prev && data.conversations?.some((c) => c.id === prev)) {
+              return prev;
+            }
+            return data.conversations?.[0]?.id || "";
+          });
         }
       } catch {
-        // Keep demo fallback if API unreachable
+        // Keep current state on transient error
       } finally {
-        setLoadingDb(false);
+        if (!silent) setLoadingDb(false);
       }
+    },
+    [router]
+  );
+
+  const loadChannels = useCallback(async () => {
+    try {
+      const res = await fetch("/api/channels", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { channels?: ConnectedChannel[] };
+      if (data.channels) {
+        setConnectedChannels(data.channels);
+      }
+    } catch {
+      // ignore
     }
-    void loadData();
   }, []);
 
-  const selectedChat = conversations.find((c) => c.id === selectedId) || conversations[0];
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      try {
+        const authRes = await fetch("/api/auth", { cache: "no-store" });
+        const authData = (await authRes.json()) as {
+          authenticated?: boolean;
+          user?: AuthUser | null;
+        };
+
+        if (!active) return;
+        if (!authData.authenticated || !authData.user) {
+          router.replace("/login");
+          return;
+        }
+
+        setCurrentUser(authData.user);
+        setAuthChecked(true);
+        await Promise.all([loadConversations(false), loadChannels()]);
+      } catch {
+        if (active) router.replace("/login");
+      }
+    }
+    void init();
+    return () => {
+      active = false;
+    };
+  }, [router, loadConversations, loadChannels]);
+
+  useEffect(() => {
+    if (!authChecked) return;
+    const timer = setInterval(() => {
+      void loadConversations(true);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [authChecked, loadConversations]);
+
+  const handleLogout = async () => {
+    await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "logout" }),
+    });
+    router.push("/login");
+  };
+
+  const handleConnectChannel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setChannelFeedback(null);
+    setConnectingChannel(true);
+
+    try {
+      const res = await fetch("/api/channels", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel: connectType,
+          externalId: connectExternalId,
+          displayName: connectName,
+          accessToken: connectToken,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+
+      if (!res.ok || !data.ok) {
+        setChannelFeedback({
+          type: "err",
+          text: data.error || "Failed to connect channel",
+        });
+        return;
+      }
+
+      setChannelFeedback({
+        type: "ok",
+        text: `${connectType} connected successfully!`,
+      });
+      setConnectExternalId("");
+      setConnectName("");
+      setConnectToken("");
+      await loadChannels();
+    } catch {
+      setChannelFeedback({
+        type: "err",
+        text: "Network error while connecting channel",
+      });
+    } finally {
+      setConnectingChannel(false);
+    }
+  };
+
+  const handleRemoveChannel = async (id: string) => {
+    await fetch(`/api/channels?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    await loadChannels();
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-slate-100 text-sm font-medium text-slate-600">
+        Checking authentication...
+      </div>
+    );
+  }
+
+  const selectedChat =
+    conversations.find((c) => c.id === selectedId) || conversations[0];
 
   const filteredConversations = conversations.filter((c) => {
-    const matchesChannel = channelFilter === "All" || c.channel === channelFilter;
-    const matchesSearch = c.customerName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesChannel =
+      channelFilter === "All" || c.channel === channelFilter;
+    const matchesSearch = c.customerName
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
     return matchesChannel && matchesSearch;
   });
 
-  const handleSendMessage = async (sender: "agent" | "ai", textToSend?: string) => {
+  const handleSendMessage = async (
+    sender: "agent" | "ai",
+    textToSend?: string
+  ) => {
     if (!selectedChat) return;
     const text = (textToSend ?? replyText).trim();
     if (!text) return;
@@ -157,7 +283,10 @@ export default function DashboardPage() {
       id: Date.now().toString(),
       sender,
       text,
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      time: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
     };
 
     setConversations((prev) =>
@@ -211,7 +340,9 @@ export default function DashboardPage() {
     const nextStatus = selectedChat.status === "Open" ? "Resolved" : "Open";
 
     setConversations((prev) =>
-      prev.map((c) => (c.id === selectedChat.id ? { ...c, status: nextStatus } : c))
+      prev.map((c) =>
+        c.id === selectedChat.id ? { ...c, status: nextStatus } : c
+      )
     );
 
     if (dbConnected) {
@@ -231,7 +362,9 @@ export default function DashboardPage() {
     if (!selectedChat || !newProduct.trim() || !newAmount.trim()) return;
 
     const orderCode = `ORD-${Math.floor(1055 + Math.random() * 900)}`;
-    const amountStr = newAmount.startsWith("৳") ? newAmount.trim() : `৳${newAmount.trim()}`;
+    const amountStr = newAmount.startsWith("৳")
+      ? newAmount.trim()
+      : `৳${newAmount.trim()}`;
     const order: OrderItem = {
       id: orderCode,
       product: newProduct.trim(),
@@ -283,20 +416,6 @@ export default function DashboardPage() {
         setConversations((prev) => [created, ...prev]);
         setSelectedId(created.id);
       }
-    } else {
-      const localConv: Conversation = {
-        id: Date.now().toString(),
-        customerName: newCustName.trim(),
-        phone: newCustPhone.trim() || "+880 1700-000000",
-        address: "Dhaka, Bangladesh",
-        channel: newCustChannel,
-        status: "Open",
-        aiEnabled: true,
-        messages: [],
-        orders: [],
-      };
-      setConversations((prev) => [localConv, ...prev]);
-      setSelectedId(localConv.id);
     }
 
     setNewCustName("");
@@ -308,14 +427,19 @@ export default function DashboardPage() {
     <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-900">
       <aside className="flex w-16 flex-col items-center justify-between border-r border-slate-200 bg-slate-900 py-4 text-slate-300">
         <div className="flex flex-col items-center gap-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 font-bold text-white">
-            O
+          <div
+            title={currentUser?.email || "User"}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 font-bold text-white"
+          >
+            {(currentUser?.name || "O").charAt(0).toUpperCase()}
           </div>
           <button
             onClick={() => setActiveTab("inbox")}
             title="Unified Inbox"
             className={`rounded-xl p-2.5 transition ${
-              activeTab === "inbox" ? "bg-indigo-600 text-white" : "hover:bg-slate-800"
+              activeTab === "inbox"
+                ? "bg-indigo-600 text-white"
+                : "hover:bg-slate-800"
             }`}
           >
             <MessageSquare className="h-5 w-5" />
@@ -324,29 +448,43 @@ export default function DashboardPage() {
             onClick={() => setActiveTab("analytics")}
             title="Analytics"
             className={`rounded-xl p-2.5 transition ${
-              activeTab === "analytics" ? "bg-indigo-600 text-white" : "hover:bg-slate-800"
+              activeTab === "analytics"
+                ? "bg-indigo-600 text-white"
+                : "hover:bg-slate-800"
             }`}
           >
             <BarChart3 className="h-5 w-5" />
           </button>
           <button
             onClick={() => setActiveTab("settings")}
-            title="AI Settings"
+            title="Connect Channels & Settings"
             className={`rounded-xl p-2.5 transition ${
-              activeTab === "settings" ? "bg-indigo-600 text-white" : "hover:bg-slate-800"
+              activeTab === "settings"
+                ? "bg-indigo-600 text-white"
+                : "hover:bg-slate-800"
             }`}
           >
             <Settings className="h-5 w-5" />
           </button>
         </div>
 
-        <Link
-          href="/"
-          title="Back to Landing Page"
-          className="rounded-xl p-2.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-        >
-          <Home className="h-5 w-5" />
-        </Link>
+        <div className="flex flex-col items-center gap-2">
+          <Link
+            href="/"
+            title="Back to Landing Page"
+            className="rounded-xl p-2.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+          >
+            <Home className="h-5 w-5" />
+          </Link>
+          <button
+            onClick={() => {
+              void handleLogout();
+            }}
+            className="rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-rose-600 hover:text-white"
+          >
+            Logout
+          </button>
+        </div>
       </aside>
 
       {activeTab === "inbox" && (
@@ -363,15 +501,20 @@ export default function DashboardPage() {
                 </button>
               </div>
 
-              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium">
-                <Database className="h-3.5 w-3.5" />
-                {loadingDb ? (
-                  <span className="text-slate-500">Connecting database...</span>
-                ) : dbConnected ? (
-                  <span className="text-emerald-600">Supabase Database Connected</span>
-                ) : (
-                  <span className="text-amber-600">Demo Mode (Add Supabase Env)</span>
-                )}
+              <div className="mt-2 flex items-center justify-between text-[11px] font-medium">
+                <span className="flex items-center gap-1.5">
+                  <Database className="h-3.5 w-3.5" />
+                  {loadingDb ? (
+                    <span className="text-slate-500">Connecting...</span>
+                  ) : dbConnected ? (
+                    <span className="text-emerald-600">Live Sync Active</span>
+                  ) : (
+                    <span className="text-amber-600">Database Not Connected</span>
+                  )}
+                </span>
+                <span className="truncate text-slate-400">
+                  {currentUser?.name}
+                </span>
               </div>
 
               {showNewChat && (
@@ -397,7 +540,9 @@ export default function DashboardPage() {
                   />
                   <select
                     value={newCustChannel}
-                    onChange={(e) => setNewCustChannel(e.target.value as Channel)}
+                    onChange={(e) =>
+                      setNewCustChannel(e.target.value as Channel)
+                    }
                     className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
                   >
                     <option value="WhatsApp">WhatsApp</option>
@@ -426,21 +571,21 @@ export default function DashboardPage() {
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {(["All", "WhatsApp", "Messenger", "Instagram", "LiveChat"] as const).map(
-                  (ch) => (
-                    <button
-                      key={ch}
-                      onClick={() => setChannelFilter(ch)}
-                      className={`rounded-md px-2 py-1 text-xs font-medium transition ${
-                        channelFilter === ch
-                          ? "bg-indigo-600 text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                      }`}
-                    >
-                      {ch}
-                    </button>
-                  )
-                )}
+                {(
+                  ["All", "WhatsApp", "Messenger", "Instagram", "LiveChat"] as const
+                ).map((ch) => (
+                  <button
+                    key={ch}
+                    onClick={() => setChannelFilter(ch)}
+                    className={`rounded-md px-2 py-1 text-xs font-medium transition ${
+                      channelFilter === ch
+                        ? "bg-indigo-600 text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    {ch}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -456,7 +601,9 @@ export default function DashboardPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-semibold">{chat.customerName}</span>
+                      <span className="text-sm font-semibold">
+                        {chat.customerName}
+                      </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           CHANNEL_BADGE[chat.channel]
@@ -483,7 +630,9 @@ export default function DashboardPage() {
                       {selectedChat.customerName.charAt(0)}
                     </div>
                     <div>
-                      <h2 className="text-sm font-bold">{selectedChat.customerName}</h2>
+                      <h2 className="text-sm font-bold">
+                        {selectedChat.customerName}
+                      </h2>
                       <span
                         className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           CHANNEL_BADGE[selectedChat.channel]
@@ -519,7 +668,9 @@ export default function DashboardPage() {
                     return (
                       <div
                         key={msg.id}
-                        className={`flex ${isCustomer ? "justify-start" : "justify-end"}`}
+                        className={`flex ${
+                          isCustomer ? "justify-start" : "justify-end"
+                        }`}
                       >
                         <div
                           className={`max-w-md rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
@@ -555,7 +706,9 @@ export default function DashboardPage() {
                       className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700 transition hover:bg-purple-100 disabled:opacity-50"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
-                      {isGeneratingAi ? "Generating AI Reply..." : "Suggest AI Reply"}
+                      {isGeneratingAi
+                        ? "Generating AI Reply..."
+                        : "Suggest AI Reply"}
                     </button>
                     <span className="text-xs text-slate-400">
                       Press Send to save &amp; reply
@@ -666,8 +819,17 @@ export default function DashboardPage() {
               </div>
             </>
           ) : (
-            <div className="flex flex-1 items-center justify-center text-sm text-slate-500">
-              Click &quot;+ New&quot; to add a customer conversation.
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-sm text-slate-500">
+              <p>
+                No conversations yet. Connect your Facebook Page or WhatsApp in
+                Settings!
+              </p>
+              <button
+                onClick={() => setActiveTab("settings")}
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Connect Page / WhatsApp
+              </button>
             </div>
           )}
         </div>
@@ -681,15 +843,19 @@ export default function DashboardPage() {
               { label: "Total Conversations", value: String(conversations.length) },
               {
                 label: "Total Orders",
-                value: String(conversations.reduce((sum, c) => sum + c.orders.length, 0)),
+                value: String(
+                  conversations.reduce((sum, c) => sum + c.orders.length, 0)
+                ),
               },
               {
                 label: "Open Chats",
-                value: String(conversations.filter((c) => c.status === "Open").length),
+                value: String(
+                  conversations.filter((c) => c.status === "Open").length
+                ),
               },
               {
-                label: "Database Status",
-                value: dbConnected ? "Live" : "Demo",
+                label: "Connected Channels",
+                value: String(connectedChannels.length),
               },
             ].map((stat) => (
               <div
@@ -697,7 +863,9 @@ export default function DashboardPage() {
                 className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
               >
                 <p className="text-sm text-slate-500">{stat.label}</p>
-                <p className="mt-2 text-3xl font-extrabold text-indigo-600">{stat.value}</p>
+                <p className="mt-2 text-3xl font-extrabold text-indigo-600">
+                  {stat.value}
+                </p>
               </div>
             ))}
           </div>
@@ -705,22 +873,176 @@ export default function DashboardPage() {
       )}
 
       {activeTab === "settings" && (
-        <div className="flex-1 overflow-y-auto p-8">
-          <h1 className="text-2xl font-bold">AI Chatbot &amp; Channel Settings</h1>
-          <div className="mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <label className="block text-sm font-semibold text-slate-700">
-              AI System Prompt (Store Instructions)
-            </label>
-            <textarea
-              rows={4}
-              value={botPrompt}
-              onChange={(e) => setBotPrompt(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-            <p className="mt-3 text-xs text-slate-500">
-              Add <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and{" "}
-              <code>OPENAI_API_KEY</code> in Vercel Environment Variables for full production features.
-            </p>
+        <div className="flex-1 space-y-6 overflow-y-auto p-8">
+          <h1 className="text-2xl font-bold">
+            Connect Facebook Page &amp; WhatsApp
+          </h1>
+
+          <div className="grid max-w-4xl gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-base font-bold text-slate-900">
+                Add New Channel
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Connect your Facebook Page or WhatsApp Business number to
+                receive and reply to messages here.
+              </p>
+
+              {channelFeedback && (
+                <div
+                  className={`mt-4 rounded-xl px-3.5 py-2.5 text-xs font-medium ${
+                    channelFeedback.type === "ok"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-rose-50 text-rose-700"
+                  }`}
+                >
+                  {channelFeedback.text}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  void handleConnectChannel(e);
+                }}
+                className="mt-4 space-y-3"
+              >
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Platform
+                  </label>
+                  <select
+                    value={connectType}
+                    onChange={(e) =>
+                      setConnectType(
+                        e.target.value as "Messenger" | "WhatsApp"
+                      )
+                    }
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  >
+                    <option value="Messenger">Facebook Messenger</option>
+                    <option value="WhatsApp">WhatsApp Business</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    {connectType === "Messenger"
+                      ? "Facebook Page ID"
+                      : "WhatsApp Phone Number ID"}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={connectExternalId}
+                    onChange={(e) => setConnectExternalId(e.target.value)}
+                    placeholder={
+                      connectType === "Messenger"
+                        ? "e.g. 1505713965953389"
+                        : "e.g. 104829102938471"
+                    }
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Display Name (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={connectName}
+                    onChange={(e) => setConnectName(e.target.value)}
+                    placeholder="e.g. My Shop Page"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    {connectType === "Messenger"
+                      ? "Page Access Token"
+                      : "WhatsApp Access Token"}
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={connectToken}
+                    onChange={(e) => setConnectToken(e.target.value)}
+                    placeholder="Paste EAARV... token"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={connectingChannel}
+                  className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {connectingChannel ? "Connecting..." : `Connect ${connectType}`}
+                </button>
+              </form>
+            </div>
+
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-base font-bold text-slate-900">
+                  Connected Channels ({connectedChannels.length})
+                </h2>
+
+                <div className="mt-4 space-y-2.5">
+                  {connectedChannels.length === 0 ? (
+                    <p className="text-xs text-slate-400">
+                      No channels connected yet.
+                    </p>
+                  ) : (
+                    connectedChannels.map((ch) => (
+                      <div
+                        key={ch.id}
+                        className="flex items-center justify-between rounded-xl border border-slate-200 p-3"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                CHANNEL_BADGE[ch.channel]
+                              }`}
+                            >
+                              {ch.channel}
+                            </span>
+                            <span className="text-sm font-semibold">
+                              {ch.display_name || ch.channel}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-slate-400">
+                            ID: {ch.external_id}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            void handleRemoveChannel(ch.id);
+                          }}
+                          className="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-100"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <label className="block text-sm font-semibold text-slate-700">
+                  AI System Prompt (Store Instructions)
+                </label>
+                <textarea
+                  rows={3}
+                  value={botPrompt}
+                  onChange={(e) => setBotPrompt(e.target.value)}
+                  className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
         </div>
       )}
