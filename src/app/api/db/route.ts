@@ -158,7 +158,65 @@ export async function POST(req: NextRequest) {
         }),
       });
       const data = await res.json();
-      return NextResponse.json({ ok: res.ok, data });
+
+      let metaSent = false;
+      let metaError: string | undefined;
+      const pageToken = process.env.META_PAGE_ACCESS_TOKEN || "";
+
+      if (
+        res.ok &&
+        body.conversationId &&
+        body.sender !== "customer" &&
+        body.text &&
+        pageToken
+      ) {
+        const convRes = await fetch(
+          `${url}/rest/v1/conversations?id=eq.${encodeURIComponent(
+            body.conversationId
+          )}&select=channel,phone&limit=1`,
+          { headers: getHeaders(key), cache: "no-store" }
+        );
+
+        if (convRes.ok) {
+          const convRows = (await convRes.json()) as Array<{
+            channel: string;
+            phone: string;
+          }>;
+          const conv = convRows[0];
+
+          if (conv && conv.channel === "Messenger" && conv.phone) {
+            const rawPhone = conv.phone.trim();
+            const recipientId = rawPhone.startsWith("fb:")
+              ? rawPhone.slice(3).trim()
+              : /^\d{10,}$/.test(rawPhone)
+              ? rawPhone
+              : "";
+
+            if (recipientId) {
+              const fbRes = await fetch(
+                `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(
+                  pageToken
+                )}`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    messaging_type: "RESPONSE",
+                    recipient: { id: recipientId },
+                    message: { text: body.text },
+                  }),
+                }
+              );
+              metaSent = fbRes.ok;
+              if (!fbRes.ok) {
+                metaError = await fbRes.text();
+              }
+            }
+          }
+        }
+      }
+
+      return NextResponse.json({ ok: res.ok, data, metaSent, metaError });
     }
 
     if (body.action === "create_order") {
